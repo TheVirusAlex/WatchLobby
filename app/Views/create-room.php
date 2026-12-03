@@ -1,4 +1,3 @@
-    <div class="create-room-divider" aria-hidden="true">
 <div class="create_room_block">
     <h1 class="create_room_title">Создание комнаты</h1>
     <h2 class="create_room_subtitle">Соберите друзей и смотрите видео вместе</h2>
@@ -12,7 +11,7 @@
             <label for="roomVideoUrl">Ссылка на видео<span style="color:red">*</span></label>
             <input class="base-input room-url" id="roomVideoUrl" type="text" placeholder="https://www.youtube.com/watch?v=..."/>
 
-            <p class="room_preview">Обложка комнаты</p>
+            <p>Обложка комнаты</p>
         </div>
         <div style="width:2px;height:550px;background-color:var(--block-border-color)">
 

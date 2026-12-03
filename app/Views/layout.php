@@ -14,25 +14,21 @@
             <a href="/" class="header-logo-title">WatchLobby</a>
         </div>
 
-        <button class="header-menu-toggle" type="button" aria-controls="primary-menu" aria-expanded="false" aria-label="Открыть меню">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
+        <nav class="header-nav" aria-label="Основная навигация">
+            <ul class="header-nav-items">
+                <a class="header-nav-item" href="/"><li class="header-nav-item <?= \App\Utils\UrlHelper::isActive('/'); ?>">Главная</li></a>
+                <a class="header-nav-item" href="rooms"><li class="header-nav-item <?= \App\Utils\UrlHelper::isActive('/rooms'); ?>">Комнаты</li></a>
+                <a class="header-nav-item" href="about"><li class="header-nav-item <?= \App\Utils\UrlHelper::isActive('/about'); ?>">О нас</li></a>
+            </ul>
+        </nav>
 
-        <div class="header-menu" id="primary-menu">
-            <nav class="header-nav" aria-label="Основная навигация">
-                <ul class="header-nav-items">
-                    <li><a class="header-nav-item <?= \App\Utils\UrlHelper::isActive('/'); ?>" href="/" <?= \App\Utils\UrlHelper::isActive('/') !== '' ? 'aria-current="page"' : '' ?>>Главная</a></li>
-                    <li><a class="header-nav-item <?= \App\Utils\UrlHelper::isActive('/rooms'); ?>" href="/rooms" <?= \App\Utils\UrlHelper::isActive('/rooms') !== '' ? 'aria-current="page"' : '' ?>>Комнаты</a></li>
-                    <li><a class="header-nav-item <?= \App\Utils\UrlHelper::isActive('/about'); ?>" href="/about" <?= \App\Utils\UrlHelper::isActive('/about') !== '' ? 'aria-current="page"' : '' ?>>О нас</a></li>
-                </ul>
-            </nav>
+        <div class="header-search-input">
 
-            <div class="header-search-input">
-                <label for="search_input"><img class="header-search-loupe" src="images/icons/loupe.svg" alt="Поиск"></label>
-                <input class="base-input search-input" name="search" id="search_input" type="search" placeholder="Поиск...">
-            </div>
+           <label for="search_input"><img class="header-search-loupe" src="images/icons/loupe.svg" alt="Лупа"> </label>
+
+
+            <input class="base-input search-input" name="search" id="search_input" type="text" action="#", method="GET" placeholder="Поиск...">
+        </div>
 
         <div class="header-user-nav<?= \App\Utils\AuthHelper::check() ? ' logged' : '' ?>">
 
@@ -62,7 +58,7 @@
             <a class="base-btn button-register" href="/register">Регистрация</a>
 
             <?php endif; ?>
-            </div>
+            
         </div>
     </header>
     <main class="main-content">
@@ -70,6 +66,5 @@
         <?= $content?>
         </div>
     </main>
-    <script src="/js/menu.js" defer></script>
 </body>
 </html>
