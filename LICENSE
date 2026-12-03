@@ -1,21 +1,104 @@
-MIT License
+ENGLISH VERSION / АНГЛИЙСКАЯ ВЕРСИЯ
 
-Copyright (c) 2026 Aleksandr
+WatchLobby Non-Commercial License 1.0
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Copyright (c) 2026 Alexander Aleksandrovich Bryzhin and other applicable copyright holders of WatchLobby.
+All rights reserved except as expressly granted below.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Scope
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+This license applies to the WatchLobby source code, documentation and other original project materials made available under this license (the "Software"). Third-party components remain subject to their respective licenses.
+
+2. Permissions
+
+Subject to these terms, the copyright holders grant a worldwide, royalty-free, non-exclusive license to:
+
+(a) access, inspect and study the Software;
+(b) copy, install, run and demonstrate the Software for non-commercial purposes;
+(c) publish and redistribute complete, unmodified copies of the Software for non-commercial purposes, provided that all copyright notices, attribution and this license are retained and supplied to recipients.
+
+Ordinary configuration and runtime data changes necessary to run the Software are permitted, provided that the source code and other original project materials are not modified.
+
+3. Restrictions
+
+Except with prior written permission from the relevant copyright holders or as permitted by mandatory applicable law, recipients may not:
+
+(a) use the Software for commercial purposes, including paid services, sale, licensing for a fee, advertising monetization or use for commercial advantage;
+(b) modify, adapt, translate or create derivative works of the Software;
+(c) publish or distribute modified versions of the Software;
+(d) sublicense the Software or remove, obscure or alter copyright notices, attribution or license terms;
+(e) imply endorsement by the copyright holders or use their names or trademarks beyond factual attribution.
+
+4. Educational Use
+
+Educational institutions, their staff and authorized examiners may receive, copy, inspect, install, run, test, evaluate, demonstrate and archive unmodified copies of the Software for coursework assessment, academic defense, educational demonstration and institutional recordkeeping, including within fee-funded educational programs. This permission does not authorize independent commercial exploitation, modification or transfer of exclusive rights.
+
+5. Ownership and Authorized Development
+
+All rights not expressly granted are reserved by their respective copyright holders. Nothing in this license transfers ownership or exclusive rights to any recipient or educational institution. The restrictions imposed on recipients do not restrict copyright holders from exercising their own rights, subject to applicable law and any agreements among them. Authorized contributors may modify the Software within the scope of separate permission granted by the relevant copyright holders.
+
+6. Termination
+
+The permissions granted by this license terminate upon breach of its terms. Further use requires written reinstatement or another applicable legal basis. Mandatory statutory rights remain unaffected.
+
+7. Disclaimer and Limitation of Liability
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDERS SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+8. Mandatory Law
+
+Nothing in this license limits rights that cannot lawfully be restricted under applicable law. If a provision is unenforceable, the remaining provisions remain effective to the extent permitted by law.
+
+========================================================================
+
+РУССКАЯ ВЕРСИЯ / RUSSIAN VERSION
+
+WatchLobby Non-Commercial License 1.0
+Некоммерческая лицензия WatchLobby 1.0
+
+Авторские права (c) 2026 Брыжин Александр Александрович и другие соответствующие правообладатели WatchLobby.
+Все права защищены, за исключением прямо предоставленных ниже.
+
+1. Область применения
+
+Настоящая лицензия распространяется на исходный код WatchLobby, документацию и другие оригинальные материалы проекта, предоставленные на условиях настоящей лицензии (далее — «Программное обеспечение»). Сторонние компоненты регулируются их собственными лицензиями.
+
+2. Разрешения
+
+При соблюдении настоящих условий правообладатели предоставляют действующую во всём мире, безвозмездную, неисключительную лицензию, разрешающую:
+
+(a) получать доступ к Программному обеспечению, просматривать и изучать его;
+(b) копировать, устанавливать, запускать и демонстрировать Программное обеспечение в некоммерческих целях;
+(c) публиковать и распространять полные неизменённые копии Программного обеспечения в некоммерческих целях при условии сохранения и передачи получателям всех уведомлений об авторских правах, указаний авторства и настоящей лицензии.
+
+Допускается изменение обычных настроек и данных времени выполнения, необходимое для запуска Программного обеспечения, при условии, что исходный код и другие оригинальные материалы проекта не изменяются.
+
+3. Ограничения
+
+Без предварительного письменного разрешения соответствующих правообладателей, за исключением случаев, допускаемых императивными нормами применимого законодательства, получателям запрещается:
+
+(a) использовать Программное обеспечение в коммерческих целях, включая оказание платных услуг, продажу, платное лицензирование, монетизацию посредством рекламы или использование для получения коммерческой выгоды;
+(b) изменять, адаптировать, переводить Программное обеспечение или создавать производные произведения на его основе;
+(c) публиковать или распространять изменённые версии Программного обеспечения;
+(d) предоставлять сублицензии, удалять, скрывать или изменять уведомления об авторских правах, указания авторства или условия лицензии;
+(e) создавать впечатление одобрения со стороны правообладателей либо использовать их имена или товарные знаки за пределами фактического указания авторства.
+
+4. Использование в образовательных целях
+
+Образовательные организации, их сотрудники и уполномоченные экзаменаторы вправе получать, копировать, изучать, устанавливать, запускать, тестировать, оценивать, демонстрировать и архивировать неизменённые копии Программного обеспечения для проверки курсовых работ, академической защиты, образовательной демонстрации и ведения документации организации, в том числе в рамках платных образовательных программ. Данное разрешение не предоставляет права на самостоятельное коммерческое использование, модификацию или передачу исключительных прав.
+
+5. Правообладание и разрешённая разработка
+
+Все прямо не предоставленные права сохраняются за соответствующими правообладателями. Ничто в настоящей лицензии не передаёт право собственности или исключительные права получателю либо образовательной организации. Ограничения, установленные для получателей, не препятствуют правообладателям осуществлять собственные права с учётом применимого законодательства и соглашений между ними. Уполномоченные участники разработки вправе изменять Программное обеспечение в пределах отдельного разрешения соответствующих правообладателей.
+
+6. Прекращение действия разрешений
+
+Разрешения, предоставленные настоящей лицензией, прекращают действовать при нарушении её условий. Дальнейшее использование требует письменного восстановления разрешений или иного применимого правового основания. Права, гарантированные императивными нормами законодательства, сохраняются.
+
+7. Отказ от гарантий и ограничение ответственности
+
+ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ ГАРАНТИЙ, ВКЛЮЧАЯ, ПОМИМО ПРОЧЕГО, ГАРАНТИИ ТОВАРНОЙ ПРИГОДНОСТИ, ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ И НЕНАРУШЕНИЯ ПРАВ ТРЕТЬИХ ЛИЦ. В МАКСИМАЛЬНОЙ СТЕПЕНИ, ДОПУСКАЕМОЙ ПРИМЕНИМЫМ ЗАКОНОДАТЕЛЬСТВОМ, ПРАВООБЛАДАТЕЛИ НЕ НЕСУТ ОТВЕТСТВЕННОСТИ ПО КАКИМ-ЛИБО ПРЕТЕНЗИЯМ, ЗА УБЫТКИ ИЛИ ИНУЮ ОТВЕТСТВЕННОСТЬ, ВОЗНИКАЮЩУЮ ИЗ ПРОГРАММНОГО ОБЕСПЕЧЕНИЯ, ЕГО ИСПОЛЬЗОВАНИЯ ИЛИ В СВЯЗИ С НИМИ.
+
+8. Императивные нормы законодательства
+
+Ничто в настоящей лицензии не ограничивает права, которые не могут быть законно ограничены согласно применимому законодательству. Если какое-либо положение не подлежит принудительному исполнению, остальные положения сохраняют силу в пределах, допускаемых законодательством.
