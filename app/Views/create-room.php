@@ -11,7 +11,7 @@
             <label for="roomVideoUrl">Ссылка на видео<span style="color:red">*</span></label>
             <input class="base-input room-url" id="roomVideoUrl" type="text" placeholder="https://www.youtube.com/watch?v=..."/>
 
-            <p>Обложка комнаты</p>
+            <p class="room_preview">Обложка комнаты</p>
         </div>
         <div style="width:2px;height:550px;background-color:var(--block-border-color)">
 
