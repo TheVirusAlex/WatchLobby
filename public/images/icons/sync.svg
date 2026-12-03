@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Синхронизация</title>
+  <g transform="translate(32 32) scale(1.05263) translate(-25 -25)">
+    <g fill="none" stroke="#142f44" stroke-width="5">
+      <path d="M11.2 16.1 A16.5 16.5 0 0 1 41.5 24.3"/>
+      <path d="M38.8 33.9 A16.5 16.5 0 0 1 8.5 25.7"/>
+    </g>
+    <g fill="#5856fa">
+      <path d="M7.2 9.2 19 20.5 5.3 22.8Z"/>
+      <path d="M41.6 43 30 31.8 44 29Z"/>
+    </g>
+  </g>
+</svg>

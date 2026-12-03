@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Удобные комнаты</title>
+  <defs>
+    <g id="member">
+      <ellipse cx="0" cy="0" rx="8.85" ry="10.35" fill="none" stroke="#5856fa" stroke-width="0.85"/>
+      <ellipse cx="0" cy="-2.25" rx="3.1" ry="4.35" fill="#5856fa"/>
+      <path fill="#5856fa" d="M-7.2 6.1 C-6.6 3.7-4.4 2.9-2.1 2.45 L0 4.05 2.1 2.45 C4.7 2.95 6.5 3.9 7.2 6.1 C5.7 8.8 3.05 10.35 0 10.35 S-5.7 8.8-7.2 6.1Z"/>
+    </g>
+  </defs>
+  <g transform="translate(32 32) scale(.89385) translate(-26 -26.9)">
+    <path d="M26 27V30.4 M23.3 32.35 26 30.4 28.7 32.35" fill="none" stroke="#5856fa" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#member" x="26" y="15.3"/>
+    <use href="#member" x="13.4" y="38.5"/>
+    <use href="#member" x="38.6" y="38.5"/>
+  </g>
+</svg>

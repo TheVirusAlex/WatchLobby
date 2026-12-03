@@ -1,0 +1,16 @@
+# Database configuration
+/config/db.php
+
+# Application logs
+/logs/
+
+# User uploads
+/public/uploads/
+
+# IDE configuration
+/.idea/
+/.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db

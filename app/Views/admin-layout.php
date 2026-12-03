@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= htmlspecialchars($title) ?></title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="icon" href="images/logo.svg" type="image/x-icon">
+</head>
+<body>
+
+    <header class="header">
+
+        <div class="header-logo">
+            <img class="header-logo-img" src="images/logo.svg" alt="Логотип">
+            <a href="/" class="header-logo-title">WatchLobby</a>
+        </div>
+
+        <div class="header-admin-title">
+            <p class=header-admin-title p>Админ-панель</p>
+        </div>
+
+        <div class="header-user-nav">
+
+            <a class="header-profile-user" href="/profile">
+                <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
+                    <img class="header-profile-avatar" src="uploads/avatars/<?= \App\Utils\AuthHelper::avatar()?>" alt="Аватар профиля">
+
+                <?php else: ?>
+                    <img class="header-profile-avatar" src="images/icons/profile.svg" alt="Аватар профиля" for="header-profile-login">
+                <?php endif; ?>
+                <p class="header-profile-login"><?= htmlspecialchars(\App\Utils\AuthHelper::login()) ?></p>
+            </a>
+
+            <div class="header-profile-dropdown">
+                <a class="header-nav-item" href="/profile">Профиль</a>
+                <a class="header-nav-item" href="/logout">Выйти</a>
+            </div>
+            
+        </div>
+
+    </header>
+
+    <main class="main-content">
+        <div class="<?=$wrapper?>">
+        <?= $content?>
+        </div>
+    </main>
+</body>
+</html>
