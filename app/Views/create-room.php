@@ -1,3 +1,4 @@
+    <div class="create-room-divider" aria-hidden="true">
 <div class="create_room_block">
     <h1 class="create_room_title">Создание комнаты</h1>
     <h2 class="create_room_subtitle">Соберите друзей и смотрите видео вместе</h2>
