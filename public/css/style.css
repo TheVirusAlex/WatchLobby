@@ -77,18 +77,20 @@ h1{
 
 .header-search-input{
     display: flex;
-    height: 32px;
+    height: 36px;
     width: 300px;
     min-width: 200px;
     margin-right: auto;
     position: relative;
 }
 .header-search-loupe{
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     position: absolute;
-    left: 91%;
-    top: 8px;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .base-input{
@@ -105,7 +107,15 @@ h1{
 }
 
 .base-input.search-input{
-        padding-right: 30px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 8px 38px 8px 12px;
+    border-radius: 8px;
+}
+
+.base-input.search-input:focus{
+    border-color: var(--accent-color);
+    outline: none;
 }
 
 
@@ -722,8 +732,9 @@ height: 23px;
     }
 
     .header-search-loupe{
-        left: auto;
         right: 12px;
+        left: auto;
+        top: 50%;
     }
 
     .header-user-nav,

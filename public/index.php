@@ -1,6 +1,11 @@
-
-
 <?php
+
+    $staticPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $staticFile = __DIR__ . $staticPath;
+
+    if ($staticPath !== '/' && is_file($staticFile)) {
+        return false;
+    }
 
     //uri
 
