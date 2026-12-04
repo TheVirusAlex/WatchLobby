@@ -10,17 +10,17 @@
     </div>
     <div class="hero-cards">
         <section class="hero-card">
-            <img class="hero-card-icon" src="images/icons/sync.svg"/>
+            <img class="hero-card-icon" src="/images/icons/sync.svg" alt="">
             <p class="hero-card-title">Синхронизация</p>
             <p class="hero-card-description">Все смотрят одно и то же видео одновременно</p>
         </section>
         <section class="hero-card">
-            <img class="hero-card-icon" src="images/icons/rooms.svg"/>
+            <img class="hero-card-icon" src="/images/icons/rooms.svg" alt="">
             <p class="hero-card-title">Удобные комнаты</p>
             <p class="hero-card-description">Создавайте свои комнаты или присоединяйтесь по ссылке</p>
         </section>
         <section class="hero-card">
-            <img class="hero-card-icon" src="images/icons/chat.svg"/>
+            <img class="hero-card-icon" src="/images/icons/chat.svg" alt="">
             <p class="hero-card-title">Общение</p>
             <p class="hero-card-description">Обсуждайте ролики в чате во время просмотра</p>
         </section>

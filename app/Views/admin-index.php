@@ -25,7 +25,7 @@
     <div class="users-table-block">
         <p class="users-table-title">Редактирование пользователей</p>
 
-        <form class="users-table-search" method="GET" action="#" name="userSearchForm">
+        <form class="users-table-search" method="GET" action="/admin" name="userSearchForm">
             <input type="text" class="base-input users-search-input" id="usersSearchInput" placeholder="Поиск по ID, Email или Login" name="userSearchInput" value="<?= htmlspecialchars($data['search']) ?>"/>
             <select class="base-input users-filter-list" name="userSearchFilter">
                 <option class="users-filter-option" value="all" <?= $data["filter"] === 'all' ? 'selected' : '' ?>>Все пользователи</option>
@@ -49,6 +49,13 @@
 
         <?php else: ?>
 
+        <?php foreach ($data["users"] as $user): ?>
+            <form method="POST" action="/admin" id="user-form-<?= (int)$user['id'] ?>">
+                <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="user_id" value="<?= (int)$user['id'] ?>">
+            </form>
+        <?php endforeach; ?>
+
         <div class="table-wrap">
 
             <table class="users-table">
@@ -66,7 +73,6 @@
                 <tbody class="users-table-body">
                      <?php foreach ($data["users"] as $user): ?>
 
-                        <form method="POST" action="admin" id="user-form-<?= (int)$user['id']?>"></form>
                         <tr class="table-body-item">
                             <td class="table-body-item td"><?= htmlspecialchars($user["id"]) ?></td>
                             <td class="table-body-item td avatar">
@@ -90,15 +96,14 @@
                                     <option class="users-filter-option" value="admin" <?= $user['role'] === 'admin'  ? 'selected' : '' ?>>Администратор</option>
                                 </select>
                             </td>
-                            <td class="table-body-item td"><?= $user['is_deleted'] === 0  ? 'Активен' : 'Удалён' ?></td>
+                            <td class="table-body-item td"><?= (int)$user['is_deleted'] === 0 ? 'Активен' : 'Удалён' ?></td>
                             <td class="table-body-item td">
                                 <select class="base-input users-filter-list" form="user-form-<?= (int)$user['id']?>" name="is_banned">
-                                    <option class="users-filter-option" value="false" <?= $user['is_banned'] === 0  ? 'selected' : '' ?>>Не заблокирован</option>
-                                    <option class="users-filter-option" value="true" <?= $user['is_banned'] === 1  ? 'selected' : '' ?>>Заблокирован</option>
+                                    <option class="users-filter-option" value="false" <?= (int)$user['is_banned'] === 0 ? 'selected' : '' ?>>Не заблокирован</option>
+                                    <option class="users-filter-option" value="true" <?= (int)$user['is_banned'] === 1 ? 'selected' : '' ?>>Заблокирован</option>
                                 </select>
                             </td>
                             <td class="table-body-item td">
-                                    <input type="hidden" form="user-form-<?= (int)$user['id']?>" name="user_id" value="<?= (int)$user['id']?>"/>
                                     <button form="user-form-<?= (int)$user['id']?>" class="base-btn save-user">Сохранить</button>
                                
                             </td>
@@ -114,13 +119,13 @@
             <nav class="pagination" aria-label="Пагинация">
 
                 <?php if ($data["page"] > 1): ?>
-                    <a href="?<?= http_build_query(['usersSearchInput' => $data["search"], 'userSearchFilter' => $data["filter"], 'page' => $data["page"] - 1]) ?>" class="base-btn pagination-arrow" aria-label="Назад"><</a>
+                    <a href="?<?= http_build_query(['userSearchInput' => $data["search"], 'userSearchFilter' => $data["filter"], 'page' => $data["page"] - 1]) ?>" class="base-btn pagination-arrow" aria-label="Назад"><</a>
                 <?php endif; ?>
 
                 <p class="base-btn current-page" aria-current="page"><?= $data["page"] ?></p>
 
                 <?php if ($data["page"] < $data["pages"]): ?>
-                    <a href="?<?= http_build_query(['usersSearchInput' => $data["search"], 'userSearchFilter' => $data["filter"], 'page' => $data["page"] + 1]) ?>" class="base-btn pagination-arrow" aria-label="Вперёд">></a>
+                    <a href="?<?= http_build_query(['userSearchInput' => $data["search"], 'userSearchFilter' => $data["filter"], 'page' => $data["page"] + 1]) ?>" class="base-btn pagination-arrow" aria-label="Вперёд">></a>
                 <?php endif; ?>
 
             </nav>

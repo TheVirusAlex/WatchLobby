@@ -4,7 +4,7 @@
 
 
     <h1 class="profile-block-title edit">
-        <a href="profile" class="back-link">
+        <a href="/profile" class="back-link">
             <svg width="16" height="16" viewBox="0 0 334 334" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10.6066 167.584L173.241 330.219" stroke-width="40" stroke="currentColor"/>
                 <path d="M3.53554 167.584L167.584 3.53557" stroke-width="40" stroke="currentColor"/>
@@ -20,10 +20,10 @@
       
 
                 <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
-                    <img id="avatar-preview" class="profile-user-avatar" src="uploads/avatars/<?=\App\Utils\AuthHelper::avatar()?>" alt="Аватар профиля">
+                    <img id="avatar-preview" class="profile-user-avatar" src="/uploads/avatars/<?=\App\Utils\AuthHelper::avatar()?>" alt="Аватар профиля">
 
                 <?php else: ?>
-                    <img id="avatar-preview" class="profile-user-avatar" src="images/icons/profile.svg" alt="Аватар профиля">
+                    <img id="avatar-preview" class="profile-user-avatar" src="/images/icons/profile.svg" alt="Аватар профиля">
                 <?php endif; ?>
 
 
@@ -41,7 +41,8 @@
         <div class="editprofile-block-form">
 
 
-            <form id="profile-edit-form" class="auth-form edit" method="POST" action="editprofile" name="register_form">
+            <form id="profile-edit-form" class="auth-form edit" method="POST" action="/editprofile" name="register_form">
+                <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
 
                 <?php
                     if(isset($data["error"])){
@@ -71,7 +72,7 @@
     </div>
 </div>
 
-<script src="js/loadavatar.js"></script>
+<script src="/js/loadavatar.js" defer></script>
 
 
 

@@ -177,6 +177,22 @@ outline: none;
     font-size: 14px;
 }
 
+.header-logout-form{
+    width: 100%;
+    margin: 0;
+}
+
+.header-logout-button{
+    display: block;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 
 .base-btn{
     display: flex;

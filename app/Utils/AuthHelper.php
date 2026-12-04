@@ -14,6 +14,11 @@ class AuthHelper {
 
 
     public static function check(): bool {
+        if (!isset($_SESSION['user'])) {
+            return false;
+        }
+
+        self::updateSession();
         return isset($_SESSION['user']);
     }
     
@@ -40,7 +45,7 @@ class AuthHelper {
     //Подтягивает свежие данные из бд
     private static function updateSession() : void{
 
-        if(!self::check())
+        if (!isset($_SESSION['user']))
             return;
 
         if(self::$loaded)               
@@ -53,11 +58,15 @@ class AuthHelper {
 
         $userData = self::$userRepository->getUserById($_SESSION['user']['id']);
 
-        if($userData){
-            $_SESSION['user']['login'] = $userData[0]["login"];
-            $_SESSION['user']['avatar'] = $userData[0]["avatar"];
-            $_SESSION['user']['role'] = $userData[0]["role"];
+        if (!$userData || (bool)$userData[0]['is_banned'] || (bool)$userData[0]['is_deleted']) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+            return;
         }
+
+        $_SESSION['user']['login'] = $userData[0]["login"];
+        $_SESSION['user']['avatar'] = $userData[0]["avatar"];
+        $_SESSION['user']['role'] = $userData[0]["role"];
     }
 }
 ?>

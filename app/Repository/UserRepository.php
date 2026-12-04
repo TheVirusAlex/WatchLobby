@@ -155,10 +155,14 @@ class UserRepository{
         
         // Поиск
         if ($search !== '') {
-
-            $conditions[] = "(login LIKE ? OR email LIKE ?)";
+            $conditions[] = ctype_digit($search)
+                ? "(login LIKE ? OR email LIKE ? OR id = ?)"
+                : "(login LIKE ? OR email LIKE ?)";
             $params[] = "%{$search}%";
             $params[] = "%{$search}%";
+            if (ctype_digit($search)) {
+                $params[] = (int)$search;
+            }
         }
         
         $where = "WHERE " . implode(" AND ", $conditions);

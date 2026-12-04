@@ -10,7 +10,7 @@
 <body>
     <header class="header">
         <div class="header-logo">
-            <img class="header-logo-img" src="images/logo.svg" alt="Логотип">
+            <img class="header-logo-img" src="/images/logo.svg" alt="Логотип">
             <a href="/" class="header-logo-title">WatchLobby</a>
         </div>
 
@@ -30,7 +30,7 @@
             </nav>
 
             <div class="header-search-input">
-                <label for="search_input"><img class="header-search-loupe" src="images/icons/loupe.svg" alt="Поиск"></label>
+                <label for="search_input"><img class="header-search-loupe" src="/images/icons/loupe.svg" alt="Поиск"></label>
                 <input class="base-input search-input" name="search" id="search_input" type="search" placeholder="Поиск...">
             </div>
 
@@ -40,10 +40,10 @@
 
                 <a class="header-profile-user" href="/profile">
                     <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
-                        <img class="header-profile-avatar" src="uploads/avatars/<?= \App\Utils\AuthHelper::avatar()?>" alt="Аватар профиля">
+                        <img class="header-profile-avatar" src="/uploads/avatars/<?= \App\Utils\AuthHelper::avatar()?>" alt="Аватар профиля">
 
                     <?php else: ?>
-                        <img class="header-profile-avatar" src="images/icons/profile.svg" alt="Аватар профиля" for="header-profile-login">
+                        <img class="header-profile-avatar" src="/images/icons/profile.svg" alt="Аватар профиля">
                     <?php endif; ?>
                     <p class="header-profile-login"><?= htmlspecialchars(\App\Utils\AuthHelper::login()) ?></p>
                 </a>
@@ -53,7 +53,10 @@
                     <a class="header-nav-item" href="/admin">Админ-панель</a>
                 <?php endif; ?>
                 <a class="header-nav-item" href="/profile">Профиль</a>
-                <a class="header-nav-item" href="/logout">Выйти</a>
+                <form class="header-logout-form" method="POST" action="/logout">
+                    <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                    <button class="header-nav-item header-logout-button" type="submit">Выйти</button>
+                </form>
             </div>
 
             <?php else: ?>

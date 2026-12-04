@@ -31,10 +31,12 @@
     use App\Controllers\AdminController;
     use App\Controllers\RoomController;
 
+    $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower($_SERVER['HTTPS']) !== 'off';
+
     session_set_cookie_params([
         'lifetime' => 0,          // до закрытия браузера
         'path'     => '/',
-        'secure'   => false,       // только по HTTPS
+        'secure'   => $isHttps,
         'httponly' => true,       // JS не прочитает cookie
         'samesite' => 'Strict',   // защита от CSRF
         ]);
@@ -52,7 +54,7 @@
     $router->get('/login', [AuthController::class, 'loginForm']);
     $router->get('/register', [AuthController::class, 'registerForm']);
 
-    $router->get('/logout', [AuthController::class, 'logout']);
+    $router->post('/logout', [AuthController::class, 'logout']);
 
     $router->post('/login', [AuthController::class, 'login']);
     $router->post('/register', [AuthController::class, 'register']);

@@ -5,6 +5,8 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Repository\UserRepository;
+use App\Utils\AuthHelper;
+use App\Utils\Csrf;
 use App\Utils\Validator;
 
 Class AuthController extends Controller{
@@ -35,7 +37,7 @@ Class AuthController extends Controller{
 
     public function loginForm() : void{
 
-        if(isset($_SESSION["user"])){
+        if(AuthHelper::check()){
             $this->redirect("/profile");
             exit();
         }
@@ -47,7 +49,7 @@ Class AuthController extends Controller{
 
     public function registerForm() : void{
 
-        if(isset($_SESSION["user"])){
+        if(AuthHelper::check()){
             $this->redirect("/profile");
             exit();
         }
@@ -59,7 +61,13 @@ Class AuthController extends Controller{
 
     public function register() : void{
 
-        if(isset($_SESSION["user"])){
+        if (!Csrf::verifyRequest()) {
+            http_response_code(403);
+            $this->view('register', ['error' => 'Сессия формы устарела. Обновите страницу.']);
+            return;
+        }
+
+        if(AuthHelper::check()){
             $this->redirect("/profile");
             exit;
         }
@@ -117,7 +125,13 @@ Class AuthController extends Controller{
 
     public function login() : void{
 
-        if(isset($_SESSION["user"])){
+        if (!Csrf::verifyRequest()) {
+            http_response_code(403);
+            $this->view('login', ['error' => 'Сессия формы устарела. Обновите страницу.']);
+            return;
+        }
+
+        if(AuthHelper::check()){
             $this->redirect("/profile");
             exit;
         }
@@ -182,6 +196,11 @@ Class AuthController extends Controller{
 
 
     public function logout() : void{
+
+        if (!Csrf::verifyRequest()) {
+            http_response_code(403);
+            exit('Недействительный запрос. Обновите страницу.');
+        }
 
         $_SESSION = [];                  
         session_destroy();        

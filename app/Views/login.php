@@ -11,7 +11,8 @@
     ?>
 
 
-    <form class="auth-form" method="POST" action="login" name="login_form">
+    <form class="auth-form" method="POST" action="/login" name="login_form">
+        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="auth-form-login">
             <label class="auth-form-label" for="login-input">Логин: </label>
@@ -28,7 +29,7 @@
     </form>
 
     <div class="auth-form-caption">
-    <p class="auth-form-sign">Нет аккаунта?</p><a class="auth-form-sign" href="register">Зарегистрируйтесь!</a>
+    <p class="auth-form-sign">Нет аккаунта?</p><a class="auth-form-sign" href="/register">Зарегистрируйтесь!</a>
     </div>
 
 </div>

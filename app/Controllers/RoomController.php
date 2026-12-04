@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Repository\UserRepository;
+use App\Utils\AuthHelper;
 
 
 Class RoomController extends Controller{
@@ -18,7 +19,7 @@ Class RoomController extends Controller{
     public function createRoom() : void{
 
         //Пока заглушка. Позже реализовать модальное окно 
-        if(!isset($_SESSION["user"])){
+        if(!AuthHelper::check()){
             echo "<script>alert('Создание комнаты доступно зарегистрированным пользователям!')</script>";
             $this->redirect("/");
             exit();

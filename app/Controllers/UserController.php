@@ -5,6 +5,8 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Repository\UserRepository;
+use App\Utils\AuthHelper;
+use App\Utils\Csrf;
 use App\Utils\Validator;
 
 
@@ -24,7 +26,7 @@ class UserController extends Controller{
 
     public function profile() : void{
 
-        if(!isset($_SESSION["user"])){
+        if(!AuthHelper::check()){
             $this->redirect("/login");
             exit();
         }
@@ -35,7 +37,7 @@ class UserController extends Controller{
     }
 
     public function editProfileForm() : void{
-        if(!isset($_SESSION["user"])){
+        if(!AuthHelper::check()){
             $this->redirect("/login");
             exit();
         }
@@ -47,18 +49,50 @@ class UserController extends Controller{
     public function uploadAvatarTemp() : void{
         header('Content-Type: application/json');
 
-        if(!isset($_SESSION["user"])){
-            $this->redirect("/login");
-            exit();
+        if (!Csrf::verifyRequest()) {
+            http_response_code(403);
+            echo json_encode(["error" => "Сессия формы устарела. Обновите страницу."]);
+            exit;
         }
 
-        $filename = \App\Utils\AvatarProcessor::processAvatar($_FILES['avatar']['tmp_name'], self::AVATARS_TEMP_PATH, self::AVATAR_SIZE);
+        if(!AuthHelper::check()){
+            http_response_code(401);
+            echo json_encode(["error" => "Необходимо войти в аккаунт"]);
+            exit;
+        }
+
+        $upload = $_FILES['avatar'] ?? null;
+        if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($upload['tmp_name'] ?? null) || $upload['tmp_name'] === '' || !is_uploaded_file($upload['tmp_name'])) {
+            http_response_code(400);
+            echo json_encode(["error" => "Не удалось загрузить файл"]);
+            exit;
+        }
+
+        foreach ($_SESSION['temp_avatar'] ?? [] as $oldToken => $createdAt) {
+            if (time() - (int)$createdAt > 3600) {
+                $oldPath = self::AVATARS_TEMP_PATH . '/' . basename((string)$oldToken);
+                if (is_file($oldPath)) {
+                    unlink($oldPath);
+                }
+                unset($_SESSION['temp_avatar'][$oldToken]);
+            }
+        }
+
+        $filename = \App\Utils\AvatarProcessor::processAvatar($upload['tmp_name'], self::AVATARS_TEMP_PATH, self::AVATAR_SIZE);
 
         if($filename === null){
             http_response_code(400);
             echo json_encode(["error" => "Недопустимый файл"]);
             exit;
         }
+
+        foreach ($_SESSION['temp_avatar'] ?? [] as $oldToken => $createdAt) {
+            $oldPath = self::AVATARS_TEMP_PATH . '/' . basename((string)$oldToken);
+            if (is_file($oldPath)) {
+                unlink($oldPath);
+            }
+        }
+        $_SESSION['temp_avatar'] = [];
 
         $token = $filename;
 
@@ -167,7 +201,13 @@ class UserController extends Controller{
 
     public function saveProfileEdit() : void{
 
-        if(!isset($_SESSION["user"])){
+        if (!Csrf::verifyRequest()) {
+            http_response_code(403);
+            $this->view('editprofile', ['error' => 'Сессия формы устарела. Обновите страницу.']);
+            return;
+        }
+
+        if(!AuthHelper::check()){
             $this->redirect("/login");
             exit;
         }
@@ -194,7 +234,6 @@ class UserController extends Controller{
         $checks = [
             'login'    => $this->canSaveLogin($login, $userData),
             'password' => $this->canSavePassword($password, $passwordConfirm, $userData),
-            'avatar'   => $this->trySaveAvatar($token),
         ];
 
         foreach ($checks as $check => $result) {
@@ -202,6 +241,12 @@ class UserController extends Controller{
                 $this->view("editprofile", ["error" => $result["error"]]);
                 exit;
             }
+        }
+
+        $checks['avatar'] = $this->trySaveAvatar($token);
+        if (isset($checks['avatar']['error'])) {
+            $this->view("editprofile", ["error" => $checks['avatar']['error']]);
+            exit;
         }
 
         //Пробуем записать обновленные данные(прошедшие валидацию) в бд
