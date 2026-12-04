@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=20261204">
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
-<body>
+<body data-snowfall="true">
     <header class="header">
         <div class="header-logo">
             <img class="header-logo-img" src="/images/logo.svg" alt="Логотип">
@@ -29,10 +29,12 @@
                 </ul>
             </nav>
 
-            <div class="header-search-input">
-                <label for="search_input"><img class="header-search-loupe" src="/images/icons/loupe.svg" alt="Поиск"></label>
-                <input class="base-input search-input" name="search" id="search_input" type="search" placeholder="Поиск...">
-            </div>
+            <form class="header-search-input" action="/rooms" method="get" role="search">
+                <input class="base-input search-input" name="search" id="search_input" type="search" placeholder="Поиск комнат" aria-label="Поиск комнат">
+                <button class="header-search-submit" type="submit" aria-label="Найти">
+                    <img class="header-search-loupe" src="/images/icons/loupe.svg" alt="">
+                </button>
+            </form>
 
         <div class="header-user-nav<?= \App\Utils\AuthHelper::check() ? ' logged' : '' ?>">
 

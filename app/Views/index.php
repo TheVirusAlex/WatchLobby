@@ -1,7 +1,7 @@
 
 <div class="hero-block">
     <div class="hero-text">
-        <h1 class="hero-title">Смотри видео</br>вместе c друзьями, на расстоянии</h1>
+        <h1 class="hero-title">Смотри видео<br>вместе c друзьями, на расстоянии</h1>
         <p class="hero-subtitle">Создавайте команты, приглашайте друзей и наслаждайтесь любимыми видео одновременно</p>
         <div class="index-buttons">
             <a href="/createroom" class="base-btn create-room">Создать комнату</a>

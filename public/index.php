@@ -1,5 +1,8 @@
 <?php
 
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+
     $staticPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $staticFile = __DIR__ . $staticPath;
 

@@ -1,3 +1,36 @@
+const initWinterSnowfall = () => {
+    if (document.body.dataset.snowfall !== 'true') {
+        return;
+    }
+
+    if (document.querySelector('.winter-snowfall')) {
+        return;
+    }
+
+    const snowfall = document.createElement('div');
+    snowfall.className = 'winter-snowfall';
+    snowfall.setAttribute('aria-hidden', 'true');
+
+    const flakeCount = window.matchMedia('(max-width: 600px)').matches ? 22 : 42;
+
+    for (let index = 0; index < flakeCount; index += 1) {
+            const flake = document.createElement('span');
+            flake.className = 'winter-snowflake';
+            flake.style.setProperty('--snow-left', `${(index * 37 + 9) % 100}%`);
+            flake.style.setProperty('--snow-size', `${3 + (index % 4)}px`);
+            flake.style.setProperty('--snow-opacity', `${0.45 + (index % 5) * 0.1}`);
+            flake.style.setProperty('--snow-duration', `${10 + (index % 8)}s`);
+            flake.style.setProperty('--snow-delay', `${-((index * 0.9) % 12)}s`);
+            flake.style.setProperty('--snow-drift', `${(index % 2 ? 18 : -18)}px`);
+            flake.style.setProperty('--snow-reduced-top', `${8 + (index % 92)}vh`);
+            snowfall.appendChild(flake);
+    }
+
+    document.body.appendChild(snowfall);
+};
+
+initWinterSnowfall();
+
 document.querySelectorAll('.header').forEach((header) => {
     const toggle = header.querySelector('.header-menu-toggle');
     if (!toggle) {

@@ -21,6 +21,48 @@ h1{
     justify-content: center;
     align-items: center;
     border-bottom: 2px solid var(--block-border-color);
+    position: relative;
+    overflow: hidden;
+}
+
+body[data-snowfall="true"] .winter-snowfall{
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.winter-snowflake{
+    position: absolute;
+    top: -12px;
+    left: var(--snow-left);
+    width: var(--snow-size);
+    height: var(--snow-size);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, var(--snow-opacity));
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
+    animation: winter-snow-fall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+
+@keyframes winter-snow-fall{
+    0%{
+        transform: translate3d(0, -20px, 0) rotate(0deg);
+    }
+    50%{
+        transform: translate3d(var(--snow-drift), 55vh, 0) rotate(180deg);
+    }
+    100%{
+        transform: translate3d(0, 112vh, 0) rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .winter-snowflake{
+        animation: none;
+        top: var(--snow-reduced-top);
+        transform: translateY(0);
+    }
 }
 
 .header-logo{
@@ -83,13 +125,32 @@ h1{
     margin-right: auto;
     position: relative;
 }
+.header-search-submit{
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+.header-search-submit:hover,
+.header-search-submit:focus-visible{
+    background-color: var(--input-text-border);
+}
+.header-search-submit:focus-visible{
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+}
 .header-search-loupe{
     width: 16px;
     height: 16px;
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
+    display: block;
     pointer-events: none;
 }
 
@@ -483,9 +544,16 @@ a.auth-form-sign:hover{
     min-height: 600px;
 }
 .hero-text{
-width: 40%;
-display: flex;
-flex-direction: column;
+    width: 40%;
+    min-width: 360px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+}
+.hero-title{
+    position: relative;
+    z-index: 2;
 }
 .hero-subtitle{
     margin-top: 0;
@@ -731,10 +799,8 @@ height: 23px;
         margin: 0;
     }
 
-    .header-search-loupe{
-        right: 12px;
-        left: auto;
-        top: 50%;
+    .header-search-submit{
+        right: 4px;
     }
 
     .header-user-nav,
@@ -859,6 +925,7 @@ height: 23px;
 
     .hero-text{
         width: 100%;
+        min-width: 0;
     }
 
     .hero-title{
@@ -884,6 +951,21 @@ height: 23px;
 
     .hero-card:last-child{
         border-bottom: 0;
+    }
+
+    .rooms-page,
+    .about-page{
+        margin-top: 32px;
+    }
+    .rooms-page-header{
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .rooms-page-header .base-btn{
+        width: 100%;
+    }
+    .about-grid{
+        grid-template-columns: 1fr;
     }
 
     .create_room_block{
