@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
-    <link rel="stylesheet" href="css/admin.css">
-    <link rel="icon" href="images/logo.svg" type="image/x-icon">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
 <body>
 
@@ -16,11 +16,18 @@
             <a href="/" class="header-logo-title">WatchLobby</a>
         </div>
 
-        <div class="header-admin-title">
-            <p class=header-admin-title p>Админ-панель</p>
-        </div>
+        <button class="header-menu-toggle" type="button" aria-controls="admin-menu" aria-expanded="false" aria-label="Открыть меню">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-        <div class="header-user-nav">
+        <div class="header-admin-menu" id="admin-menu">
+            <div class="header-admin-title">
+                <p class="header-admin-title p">Админ-панель</p>
+            </div>
+
+            <div class="header-user-nav">
 
             <a class="header-profile-user" href="/profile">
                 <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
@@ -36,7 +43,7 @@
                 <a class="header-nav-item" href="/profile">Профиль</a>
                 <a class="header-nav-item" href="/logout">Выйти</a>
             </div>
-            
+            </div>
         </div>
 
     </header>
@@ -46,5 +53,6 @@
         <?= $content?>
         </div>
     </main>
+    <script src="/js/menu.js" defer></script>
 </body>
 </html>

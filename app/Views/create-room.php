@@ -1,4 +1,3 @@
-    <div class="create-room-divider" aria-hidden="true">
 <div class="create_room_block">
     <h1 class="create_room_title">Создание комнаты</h1>
     <h2 class="create_room_subtitle">Соберите друзей и смотрите видео вместе</h2>
@@ -14,9 +13,7 @@
 
             <p class="room_preview">Обложка комнаты</p>
         </div>
-        <div style="width:2px;height:550px;background-color:var(--block-border-color)">
-
-        </div>
+        <div class="create-room-divider" aria-hidden="true"></div>
         <div class="create_room_details access_settings">
             <p class="create_rooms_details settings_title">Настройки доступа</p>
             <div class="create_rooms_details radio_access">
