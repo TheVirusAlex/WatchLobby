@@ -1,4 +1,3 @@
-
 <div class="profile-block edit">
 
 
@@ -20,10 +19,10 @@
       
 
                 <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
-                    <img id="avatar-preview" class="profile-user-avatar" src="uploads/avatars/<?=\App\Utils\AuthHelper::avatar()?>" alt="Аватар профиля">
+                    <img id="avatar-preview" class="profile-user-avatar" src="/uploads/avatars/<?= htmlspecialchars(\App\Utils\AuthHelper::avatar()) ?>" alt="Аватар профиля">
 
                 <?php else: ?>
-                    <img id="avatar-preview" class="profile-user-avatar" src="images/icons/profile.svg" alt="Аватар профиля">
+                    <img id="avatar-preview" class="profile-user-avatar" src="/images/icons/profile.svg" alt="Аватар профиля">
                 <?php endif; ?>
 
 
@@ -41,7 +40,7 @@
         <div class="editprofile-block-form">
 
 
-            <form id="profile-edit-form" class="auth-form edit" method="POST" action="editprofile" name="register_form">
+            <form id="profile-edit-form" class="auth-form edit" method="POST" action="/editprofile" name="register_form">
 
                 <?php
                     if(isset($data["error"])){
@@ -51,17 +50,17 @@
                 ?>
                 <div class="auth-form-login edit">
                     <label class="auth-form-label edit" for="login-input">Логин: </label>
-                    <input value="<?= htmlspecialchars(\App\Utils\AuthHelper::login()) ?>" id="login-input" class="base-input login" type="text" placeholder="Логин" name="login"/>
+                    <input value="<?= htmlspecialchars(\App\Utils\AuthHelper::login()) ?>" id="login-input" class="base-input login" type="text" placeholder="Логин" name="login" autocomplete="username" required/>
                 </div>
 
                 <div class="auth-form-password edit">
                     <label class="auth-form-label edit" for="password-input">Новый пароль: </label>
-                    <input id="password-input" class="base-input password" type="password" placeholder="password" name="password"/>
+                    <input id="password-input" class="base-input password" type="password" placeholder="Пароль" name="password" autocomplete="new-password"/>
                 </div>
 
                 <div class="auth-form-password edit">
                     <label class="auth-form-label edit" for="confirm-password-input">Подтвердите пароль: </label>
-                    <input id="confirm-password-input" class="base-input password" type="password" placeholder="password" name="passwordConfirm"/>
+                    <input id="confirm-password-input" class="base-input password" type="password" placeholder="Пароль" name="passwordConfirm" autocomplete="new-password"/>
                 </div>
                 <button class="base-btn saveedit" type="submit">Сохранить</button>
 
@@ -71,11 +70,4 @@
     </div>
 </div>
 
-<script src="js/loadavatar.js"></script>
-
-
-
-
-          
-       
-
+<script src="/js/loadavatar.js"></script>

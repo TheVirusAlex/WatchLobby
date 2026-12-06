@@ -133,12 +133,6 @@ outline: none;
     gap: 10px;
 }
 
-.header-user-nav.logged:hover .header-profile-dropdown, .header-user-nav.logged:focus-within .header-profile-dropdown{
-    opacity: 1;
-    transform: translate(0);
-    visibility: visible;
-
-}
 
 .header-profile-user{
     display: flex;
@@ -449,31 +443,16 @@ a.auth-form-sign:hover{
 .hero-block{
     display: flex;
     flex-direction: column;
-    margin-top: 70px;
-    background-image: url(/images/heroimage.webp);
-    background-repeat: no-repeat;
-    background-size: 650px 600px;
-    background-position: right top;
-    min-height: 600px;
 }
 .hero-text{
-width: 40%;
-display: flex;
-flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 .hero-subtitle{
     margin-top: 0;
 }
 
-.hero-image-block{
-    width: 50%;
-    height: 50%;
-}
 
-.hero-image{
-    width: 650px;
-    height: 600px;
-}
 .index-buttons{
     display: flex;
     gap: 20px;

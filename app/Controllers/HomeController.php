@@ -30,6 +30,23 @@ Class HomeController extends Controller{
         $this->view("about", []);
     }
 
+    public function tos() : void{
+        $this->view("tos", []);
+    }
+
+    public function privacy() : void{
+        $this->view("privacy", []);
+    }
+    public function premium() : void{
+        $this->view("premium", []);
+    }
+    public function payment() : void{
+        $this->view("payment", []);
+    }
+
+    public function notFound() :  void{
+        $this->view("404", []);
+    }
 
 
 

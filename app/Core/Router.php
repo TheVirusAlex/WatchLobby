@@ -9,6 +9,7 @@ class Router{
     //Таблица маршрута
 
     public array $routes = [];
+    private $notFoundHandler = null;
 
 
     public function get(string $path, callable|array $handler): void{
@@ -17,6 +18,21 @@ class Router{
 
     public function post(string $path, callable|array $handler): void{
         $this->routes['POST'][$path] = $handler;
+    }
+
+    public function notFound(callable|array $handler): void{
+        $this->notFoundHandler = $handler;
+    }
+
+    private function invoke(callable|array $handler, array $params = []): void{
+
+        if(is_array($handler)){
+            [$class, $action] = $handler;
+            (new $class())->$action($params);
+        }else{
+            $handler($params);
+        }
+
     }
 
 
@@ -35,19 +51,18 @@ class Router{
             if(preg_match($pattern, $uri, $matches)){
                 array_shift($matches);
                 
-                if(is_array($handler)){
-                    [$class, $action] = $handler;
-                    (new $class())->$action($matches);
-                }else{
-                    $handler($matches);
-                }
+                $this->invoke($handler, $matches);
 
                 return;
             }
         }
 
         http_response_code(404);
-        echo "Страница не найдена!";
+        if($this->notFoundHandler !== null){
+            $this->invoke($this->notFoundHandler);
+        }else{
+            echo "Страница не найдена!";
+        }
     }
 
 }
