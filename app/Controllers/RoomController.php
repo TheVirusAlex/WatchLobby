@@ -29,6 +29,13 @@ Class RoomController extends Controller{
 
     }
 
+    public function room() : void{
+        $this->view("room", []);
+    }
+ 
+    public function reportForm() : void{
+        $this->view("report", []);
+    }
 }
 
 ?>

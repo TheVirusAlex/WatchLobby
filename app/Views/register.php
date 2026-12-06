@@ -1,4 +1,3 @@
-
 <div class="auth-form-block">
 
     <h1 class="auth-form-title">Регистрация</h1>
@@ -11,21 +10,21 @@
     ?>
 
 
-    <form class="auth-form" method="POST" action="register" name="register_form">
+    <form class="auth-form" method="POST" action="/register" name="register_form">
 
         <div class="auth-form-login">
             <label class="auth-form-label" for="login-input">Логин: </label>
-            <input id="login-input" class="base-input login" type="text" placeholder="Логин" name="login"/>
+            <input id="login-input" class="base-input login" type="text" placeholder="Логин" name="login" autocomplete="username" required/>
         </div>
 
         <div class="auth-form-login">
             <label class="auth-form-label" for="email-input">Email: </label>
-            <input id="email-input" class="base-input login" type="text" placeholder="Email" name="email"/>
+            <input id="email-input" class="base-input login" type="email" placeholder="Email" autocomplete="email" required name="email"/>
         </div>
 
         <div class="auth-form-password">
             <label class="auth-form-label" for="password-input">Пароль: </label>
-            <input id="password-input" class="base-input password" type="password" placeholder="password" name="password"/>
+            <input id="password-input" class="base-input password" type="password" placeholder="Пароль" name="password" autocomplete="new-password" required/>
         </div>
         <button class="base-btn passw" type="submit">Зарегистрироваться</button>
 
@@ -36,8 +35,3 @@
     </div>
 
 </div>
-
-
-
-
-

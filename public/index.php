@@ -68,6 +68,25 @@
 
     $router->get('/createroom', [RoomController::class, 'createRoom']);
 
+    $router->get('/resetpassword', [AuthController::class, 'resetPasswordForm']);
+    $router->post('/resetpassword', [AuthController::class, 'resetPassword']);
+
+    $router->get('/tos', [HomeController::class, 'tos']);
+    $router->get('/privacy', [HomeController::class, 'privacy']);
+    $router->get('/premium', [HomeController::class, 'premium']);
+    $router->get('/payment', [HomeController::class, 'payment']);
+
+    $router->post('/createroom', [RoomController::class, 'saveRoom']);
+    $router->get('/room', [RoomController::class, 'room']);
+    $router->get('/report', [RoomController::class, 'reportForm']);
+    $router->post('/report', [RoomController::class, 'sendReport']);
+
+    $router->get('/admin/rooms', [AdminController::class, 'rooms']);
+    $router->get('/admin/reports', [AdminController::class, 'reports']);
+    $router->get('/admin/statistics', [AdminController::class, 'statistics']);
+
+    $router->notFound([HomeController::class, 'notFound']);
+
     $router->dispatch($_SERVER['REQUEST_METHOD'], $uri);
 
 

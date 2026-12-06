@@ -49,7 +49,7 @@ Class AdminController extends Controller{
             $filter = 'all';
         }
         
-        $limit  = 200;
+        $limit  = 10;
         $offset = ($page - 1) * $limit;
         
         $users = $this->userRepository->getUsersFiltered($search, $filter, $limit, $offset);
@@ -66,6 +66,69 @@ Class AdminController extends Controller{
             'filter' => $filter,
         ], self::ADMIN_LAYOUT);
 
+    }
+
+    public function rooms(){
+
+        if(!isset($_SESSION["user"])){
+            $this->redirect("/");
+            exit;
+        }
+
+
+        if(!\App\Utils\AuthHelper::isAdmin()){
+            $this->redirect("/profile");
+            exit;
+        }
+
+        if($this->userRepository->isBanned(\App\Utils\AuthHelper::user()["id"])){
+            $this->redirect("/profile"); //Страницы для забаненных пока нет, временно кидаем на профиль
+            exit;
+        }
+
+        $this->view("admin-rooms",[], self::ADMIN_LAYOUT);
+    }
+
+    public function reports(){
+
+        if(!isset($_SESSION["user"])){
+            $this->redirect("/");
+            exit;
+        }
+
+
+        if(!\App\Utils\AuthHelper::isAdmin()){
+            $this->redirect("/profile");
+            exit;
+        }
+
+        if($this->userRepository->isBanned(\App\Utils\AuthHelper::user()["id"])){
+            $this->redirect("/profile"); //Страницы для забаненных пока нет, временно кидаем на профиль
+            exit;
+        }
+
+        $this->view("admin-reports",[], self::ADMIN_LAYOUT);
+    }
+
+    public function statistics(){
+
+        if(!isset($_SESSION["user"])){
+            $this->redirect("/");
+            exit;
+        }
+
+
+        if(!\App\Utils\AuthHelper::isAdmin()){
+            $this->redirect("/profile");
+            exit;
+        }
+
+        if($this->userRepository->isBanned(\App\Utils\AuthHelper::user()["id"])){
+            $this->redirect("/profile"); //Страницы для забаненных пока нет, временно кидаем на профиль
+            exit;
+        }
+
+        $this->view("admin-statistics",[], self::ADMIN_LAYOUT);
     }
 
     public function saveUser() : void{
