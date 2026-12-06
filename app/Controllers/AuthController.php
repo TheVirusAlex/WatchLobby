@@ -123,6 +123,16 @@ Class AuthController extends Controller{
     }
 
 
+    public function resetPasswordForm() : void{
+
+        if(isset($_SESSION["user"])){
+            $this->redirect("/profile");
+            exit;
+        }
+
+        $this->view("resetpassword");
+    }
+
     public function login() : void{
 
         if (!Csrf::verifyRequest()) {

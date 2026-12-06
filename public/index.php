@@ -1,14 +1,6 @@
+
+
 <?php
-
-    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-    header('Pragma: no-cache');
-
-    $staticPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    $staticFile = __DIR__ . $staticPath;
-
-    if ($staticPath !== '/' && is_file($staticFile)) {
-        return false;
-    }
 
     //uri
 
@@ -39,12 +31,10 @@
     use App\Controllers\AdminController;
     use App\Controllers\RoomController;
 
-    $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower($_SERVER['HTTPS']) !== 'off';
-
     session_set_cookie_params([
         'lifetime' => 0,          // до закрытия браузера
         'path'     => '/',
-        'secure'   => $isHttps,
+        'secure'   => false,       // только по HTTPS
         'httponly' => true,       // JS не прочитает cookie
         'samesite' => 'Strict',   // защита от CSRF
         ]);
@@ -62,7 +52,7 @@
     $router->get('/login', [AuthController::class, 'loginForm']);
     $router->get('/register', [AuthController::class, 'registerForm']);
 
-    $router->post('/logout', [AuthController::class, 'logout']);
+    $router->get('/logout', [AuthController::class, 'logout']);
 
     $router->post('/login', [AuthController::class, 'login']);
     $router->post('/register', [AuthController::class, 'register']);
@@ -77,6 +67,25 @@
     $router->post('/admin', [AdminController::class, 'saveUser']);
 
     $router->get('/createroom', [RoomController::class, 'createRoom']);
+
+    $router->get('/resetpassword', [AuthController::class, 'resetPasswordForm']);
+    $router->post('/resetpassword', [AuthController::class, 'resetPassword']);
+
+    $router->get('/tos', [HomeController::class, 'tos']);
+    $router->get('/privacy', [HomeController::class, 'privacy']);
+    $router->get('/premium', [HomeController::class, 'premium']);
+    $router->get('/payment', [HomeController::class, 'payment']);
+
+    $router->post('/createroom', [RoomController::class, 'saveRoom']);
+    $router->get('/room', [RoomController::class, 'room']);
+    $router->get('/report', [RoomController::class, 'reportForm']);
+    $router->post('/report', [RoomController::class, 'sendReport']);
+
+    $router->get('/admin/rooms', [AdminController::class, 'rooms']);
+    $router->get('/admin/reports', [AdminController::class, 'reports']);
+    $router->get('/admin/statistics', [AdminController::class, 'statistics']);
+
+    $router->notFound([HomeController::class, 'notFound']);
 
     $router->dispatch($_SERVER['REQUEST_METHOD'], $uri);
 

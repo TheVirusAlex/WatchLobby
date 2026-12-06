@@ -21,48 +21,6 @@ h1{
     justify-content: center;
     align-items: center;
     border-bottom: 2px solid var(--block-border-color);
-    position: relative;
-    overflow: hidden;
-}
-
-body[data-snowfall="true"] .winter-snowfall{
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.winter-snowflake{
-    position: absolute;
-    top: -12px;
-    left: var(--snow-left);
-    width: var(--snow-size);
-    height: var(--snow-size);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, var(--snow-opacity));
-    box-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
-    animation: winter-snow-fall var(--snow-duration) linear var(--snow-delay) infinite;
-}
-
-@keyframes winter-snow-fall{
-    0%{
-        transform: translate3d(0, -20px, 0) rotate(0deg);
-    }
-    50%{
-        transform: translate3d(var(--snow-drift), 55vh, 0) rotate(180deg);
-    }
-    100%{
-        transform: translate3d(0, 112vh, 0) rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce){
-    .winter-snowflake{
-        animation: none;
-        top: var(--snow-reduced-top);
-        transform: translateY(0);
-    }
 }
 
 .header-logo{
@@ -119,39 +77,18 @@ body[data-snowfall="true"] .winter-snowfall{
 
 .header-search-input{
     display: flex;
-    height: 36px;
+    height: 32px;
     width: 300px;
     min-width: 200px;
     margin-right: auto;
     position: relative;
 }
-.header-search-submit{
-    position: absolute;
-    right: 4px;
-    top: 4px;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    cursor: pointer;
-}
-.header-search-submit:hover,
-.header-search-submit:focus-visible{
-    background-color: var(--input-text-border);
-}
-.header-search-submit:focus-visible{
-    outline: 2px solid var(--accent-color);
-    outline-offset: 1px;
-}
 .header-search-loupe{
-    width: 16px;
-    height: 16px;
-    display: block;
-    pointer-events: none;
+    width: 15px;
+    height: 15px;
+    position: absolute;
+    left: 91%;
+    top: 8px;
 }
 
 .base-input{
@@ -168,15 +105,7 @@ body[data-snowfall="true"] .winter-snowfall{
 }
 
 .base-input.search-input{
-    height: 36px;
-    box-sizing: border-box;
-    padding: 8px 38px 8px 12px;
-    border-radius: 8px;
-}
-
-.base-input.search-input:focus{
-    border-color: var(--accent-color);
-    outline: none;
+        padding-right: 30px;
 }
 
 
@@ -204,12 +133,6 @@ outline: none;
     gap: 10px;
 }
 
-.header-user-nav.logged:hover .header-profile-dropdown, .header-user-nav.logged:focus-within .header-profile-dropdown{
-    opacity: 1;
-    transform: translate(0);
-    visibility: visible;
-
-}
 
 .header-profile-user{
     display: flex;
@@ -246,22 +169,6 @@ outline: none;
     padding-top: 2px;
     padding-bottom: 5px;
     font-size: 14px;
-}
-
-.header-logout-form{
-    width: 100%;
-    margin: 0;
-}
-
-.header-logout-button{
-    display: block;
-    width: 100%;
-    padding: 8px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
 }
 
 
@@ -536,38 +443,16 @@ a.auth-form-sign:hover{
 .hero-block{
     display: flex;
     flex-direction: column;
-    margin-top: 70px;
-    background-image: url(/images/heroimage.webp);
-    background-repeat: no-repeat;
-    background-size: 650px 600px;
-    background-position: right top;
-    min-height: 600px;
 }
 .hero-text{
-    width: 40%;
-    min-width: 360px;
     display: flex;
     flex-direction: column;
-    position: relative;
-    z-index: 2;
-}
-.hero-title{
-    position: relative;
-    z-index: 2;
 }
 .hero-subtitle{
     margin-top: 0;
 }
 
-.hero-image-block{
-    width: 50%;
-    height: 50%;
-}
 
-.hero-image{
-    width: 650px;
-    height: 600px;
-}
 .index-buttons{
     display: flex;
     gap: 20px;
@@ -692,456 +577,5 @@ height: 23px;
 }
 .base-input.room-name{
     margin-bottom: 10px;
-}
-
-.header-menu{
-    display: contents;
-}
-
-.header{
-    position: relative;
-    z-index: 10;
-}
-
-.header-menu-toggle{
-    display: none;
-}
-
-.header-nav-items{
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.header-nav-item{
-    text-decoration: none;
-}
-
-.create-room-divider{
-    width: 2px;
-    height: 550px;
-    background-color: var(--block-border-color);
-}
-
-@media (max-width: 900px){
-    .header{
-        height: auto;
-        min-height: 56px;
-        padding: 8px 16px;
-        gap: 12px;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        box-sizing: border-box;
-    }
-
-    .header-logo{
-        margin-left: 0;
-    }
-
-    .header-menu-toggle{
-        display: inline-flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 5px;
-        width: 44px;
-        height: 42px;
-        padding: 9px;
-        border: 1px solid var(--block-border-color);
-        border-radius: 6px;
-        background: var(--block-bg-color);
-        cursor: pointer;
-    }
-
-    .header-menu-toggle span{
-        display: block;
-        width: 100%;
-        height: 2px;
-        background-color: var(--base-font-color);
-    }
-
-    .header-menu{
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 16px;
-        width: 100%;
-        padding: 16px;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        box-sizing: border-box;
-        background-color: var(--base-body-color);
-        border-bottom: 1px solid var(--block-border-color);
-        box-shadow: 0 12px 20px rgb(0 0 0 / 20%);
-    }
-
-    .header.menu-ready .header-menu{
-        display: none;
-    }
-
-    .header.menu-ready.menu-open .header-menu{
-        display: flex;
-    }
-
-    .header-nav-items{
-        flex-direction: column;
-        gap: 0;
-    }
-
-    .header-nav-item{
-        display: block;
-        padding: 10px 4px;
-    }
-
-    .header-search-input{
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-    }
-
-    .header-search-submit{
-        right: 4px;
-    }
-
-    .header-user-nav,
-    .header-user-nav.logged{
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        justify-content: flex-start;
-        flex-wrap: wrap;
-    }
-
-    .header-user-nav.logged .header-profile-dropdown{
-        position: static;
-        align-items: flex-start;
-        width: 100%;
-        padding: 8px 0 0;
-        border: 0;
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-    }
-
-    .default-wrapper{
-        width: 92%;
-    }
-
-    .auth-form-block{
-        width: min(100%, 420px);
-        min-width: 0;
-        margin: 40px auto 0;
-        padding: 20px;
-        box-sizing: border-box;
-    }
-
-    .auth-form-label,
-    .base-input.login,
-    .base-input.password{
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .base-btn.login,
-    .base-btn.passw{
-        width: 100%;
-        margin-bottom: 16px;
-    }
-
-    a.forgot-password{
-        padding-right: 0;
-    }
-
-    .profile-block{
-        margin-top: 24px;
-        min-height: 0;
-        padding-bottom: 24px;
-    }
-
-    .profile-block-title{
-        margin: 24px 24px 0;
-    }
-
-    .profile-block-user{
-        flex-direction: column;
-        gap: 24px;
-        margin-top: 24px;
-        padding: 0 24px;
-    }
-
-    .profile-user-info{
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .profile-user-avatar{
-        width: 120px;
-        height: 120px;
-    }
-
-    .profile-user-login{
-        align-self: center;
-        font-size: 22px;
-        overflow-wrap: anywhere;
-    }
-
-    .base-btn.edit-profile{
-        align-self: stretch;
-    }
-
-    .profile-block.edit{
-        width: 100%;
-        min-width: 0;
-    }
-
-    .profile-block-title.edit{
-        gap: 12px;
-        margin: 24px 16px;
-        font-size: 24px;
-    }
-
-    .editprofile-block{
-        flex-direction: column;
-        gap: 16px;
-        padding: 0 16px;
-    }
-
-    .editprofile-block-avatar,
-    .editprofile-block-form{
-        width: auto;
-        min-width: 0;
-        margin: 0;
-        padding: 16px;
-    }
-
-    .hero-block{
-        min-height: 0;
-        margin-top: 32px;
-        padding-top: 150px;
-        background-size: min(70vw, 300px) auto;
-        background-position: right top;
-    }
-
-    .hero-text{
-        width: 100%;
-        min-width: 0;
-    }
-
-    .hero-title{
-        font-size: 30px;
-    }
-
-    .index-buttons{
-        flex-wrap: wrap;
-        margin-top: 16px;
-    }
-
-    .hero-cards{
-        grid-template-columns: 1fr;
-        max-width: none;
-        margin-top: 40px;
-    }
-
-    .hero-card{
-        max-width: none;
-        border-right: 0;
-        border-bottom: 1px solid var(--block-border-color);
-    }
-
-    .hero-card:last-child{
-        border-bottom: 0;
-    }
-
-    .rooms-page,
-    .about-page{
-        margin-top: 32px;
-    }
-    .rooms-page-header{
-        align-items: stretch;
-        flex-direction: column;
-    }
-    .rooms-page-header .base-btn{
-        width: 100%;
-    }
-    .about-grid{
-        grid-template-columns: 1fr;
-    }
-
-    .create_room_block{
-        margin-top: 24px;
-        padding: 20px;
-        min-height: 0;
-    }
-
-    .create_room_details.main{
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .create_room_details.base_info,
-    .create_room_details.access_settings{
-        width: 100%;
-    }
-
-    .create-room-divider{
-        width: 100%;
-        height: 2px;
-    }
-
-    .create_rooms_details.radio_access{
-        flex-wrap: wrap;
-    }
-
-    .base-btn.access_select{
-        flex: 1 1 130px;
-    }
-
-    .base-input.room-name,
-    .base-input.room-url{
-        box-sizing: border-box;
-        width: 100%;
-    }
-}
-
-@media (max-width: 480px){
-    .auth-form-caption{
-        flex-wrap: wrap;
-        padding: 0 8px 16px;
-    }
-
-    .hero-title{
-        font-size: 26px;
-    }
-
-    .index-buttons > .base-btn{
-        flex: 1 1 100%;
-    }
-
-    .create_room_title{
-        font-size: 26px;
-    }
-
-    .create_room_subtitle{
-        font-size: 16px;
-    }
-}
-
-html,
-body{
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
-img,
-video,
-svg,
-canvas{
-    max-width: 100%;
-}
-
-button,
-input,
-select,
-textarea{
-    font: inherit;
-}
-
-@media (max-width: 820px){
-    .header{
-        width: 100%;
-        min-height: 64px;
-        height: auto;
-        padding: 10px 16px;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-    }
-
-    .header-logo{
-        min-width: 0;
-        margin: 0;
-    }
-
-    .header-logo-title{
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .header-menu-toggle{
-        flex: 0 0 44px;
-        margin-left: auto;
-    }
-
-    .header-menu,
-    .header-admin-menu{
-        order: 3;
-        flex: 1 0 100%;
-        width: 100%;
-    }
-
-    .header.menu-ready .header-menu,
-    .header.menu-ready .header-admin-menu{
-        display: flex;
-    }
-
-    .header.menu-ready:not(.menu-open) .header-menu,
-    .header.menu-ready:not(.menu-open) .header-admin-menu{
-        display: none;
-    }
-
-    .header-menu{
-        position: static;
-        max-height: min(70vh, 560px);
-        overflow-y: auto;
-        box-shadow: none;
-    }
-
-    .header-nav-items{
-        width: 100%;
-    }
-
-    .header-nav-items li{
-        width: 100%;
-    }
-
-    .header-nav-item.active{
-        border-bottom: 0;
-        background: var(--input-text-bg);
-        border-radius: 6px;
-    }
-
-    .header-profile-dropdown{
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-
-    .default-wrapper{
-        width: calc(100% - 32px);
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-}
-
-@media (max-width: 480px){
-    .header-logo-title{
-        max-width: 180px;
-        font-size: 18px;
-    }
-
-    .header-profile-login{
-        max-width: 120px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .auth-form-block,
-    .profile-block.edit,
-    .create_room_block{
-        border-radius: 10px;
-    }
 }
 
