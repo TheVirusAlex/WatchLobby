@@ -2,14 +2,14 @@ const btn = document.getElementById("loadAvatarBtn");
 const input = document.getElementById("loadAvatarInput");
 const avatarPreview = document.getElementById('avatar-preview');
 const hiddenToken = document.getElementById("avatar-temp-token");
+const form = document.getElementById('profile-edit-form');
 
 const avatarsDirPath = "/uploads/avatars/temp/";
 
-
 const ALLOWED = ['image/jpeg', "image/png", "image/webp"];
-
 const MAX_BYTES = 5 * 1024 * 1024;
 
+if (btn && input && avatarPreview && hiddenToken && form) {
 btn.addEventListener("click", () => input.click());
 
 input.addEventListener('change', async () => {
@@ -18,35 +18,36 @@ input.addEventListener('change', async () => {
     if(!file)
         return;
 
-    if(!file.type.startsWith('image/')) {
+    if (!ALLOWED.includes(file.type) || file.size > MAX_BYTES) {
         alert("Можно загружать только изображения");
         return;
     }
 
     const oldAvatarSrc = avatarPreview.src;
-    avatarPreview.src = URL.createObjectURL(file);
+    const previewUrl = URL.createObjectURL(file);
+    avatarPreview.src = previewUrl;
 
-    const formData = new FormData(document.getElementById('profile-edit-form'));
+    try {
+        const formData = new FormData(form);
+        formData.set('avatar', file);
 
-    formData.append('avatar', file);
+        const response = await fetch('/editprofile/upload', {
+            method: 'POST',
+            body: formData,
+        });
+        const data = await response.json();
 
-    const res = await fetch('editprofile/upload', {
-        method: 'POST',
-        body: formData,
-    });
+        if (!response.ok) {
+            throw new Error(data.error || "Ошибка загрузки");
+        }
 
-    if(!res.ok){
+        hiddenToken.value = data.token;
+        avatarPreview.src = avatarsDirPath + data.url;
+        URL.revokeObjectURL(previewUrl);
+    } catch (error) {
         avatarPreview.src = oldAvatarSrc;
-        const err = await res.json();
-        alert(err.error || "Ошибка загрузки");
-        return;
+        URL.revokeObjectURL(previewUrl);
+        alert(error instanceof Error ? error.message : "Ошибка загрузки");
     }
-    
-    const data = await res.json();
-
-    currentToken = data.token;
-    hiddenToken.value = data.token;
-
-    avatarPreview.src = avatarsDirPath + data.url;
-
 });
+}

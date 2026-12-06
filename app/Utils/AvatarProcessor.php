@@ -10,8 +10,25 @@ class AvatarProcessor{
     */
     public static function processAvatar(string $file, string $tempDir, int $size = 200) :?string{
 
-        if(filesize($file) > 5 * 1024 * 1024)
+        if (!is_file($file))
             return null;
+
+        $fileSize = filesize($file);
+        if ($fileSize === false || $fileSize === 0 || $fileSize > 5 * 1024 * 1024)
+            return null;
+
+        if (!is_dir($tempDir) && !mkdir($tempDir, 0750, true) && !is_dir($tempDir))
+            return null;
+
+        if (!is_writable($tempDir))
+            return null;
+
+        foreach (glob(rtrim($tempDir, '/') . '/*') ?: [] as $staleFile) {
+            $modifiedAt = is_file($staleFile) ? filemtime($staleFile) : false;
+            if ($modifiedAt !== false && $modifiedAt < time() - 3600) {
+                unlink($staleFile);
+            }
+        }
         
         
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
@@ -30,12 +47,11 @@ class AvatarProcessor{
             return null;
         
 
-        if($info[0] > 10000 || $info[1] > 10000)
-            return null;
-        
-
         $width = $info[0];
         $height = $info[1];
+
+        if ($width > 6000 || $height > 6000 || $width * $height > 12000000)
+            return null;
         $type = $info[2];
 
         $src = match($type){
@@ -56,7 +72,16 @@ class AvatarProcessor{
 
         $dst = imagecreatetruecolor($size, $size);
 
-        imagecopyresampled($dst, $src, 0, 0, $srcX, $srcY, $size, $size, $short, $short);
+        if (!$dst) {
+            imagedestroy($src);
+            return null;
+        }
+
+        if (!imagecopyresampled($dst, $src, 0, 0, $srcX, $srcY, $size, $size, $short, $short)) {
+            imagedestroy($src);
+            imagedestroy($dst);
+            return null;
+        }
 
         $gdInfo = gd_info();
 
@@ -70,6 +95,9 @@ class AvatarProcessor{
             $saved = imagewebp($dst, $tempPath, 85);
         else
             $saved = imagepng($dst, $tempPath, 9);
+
+        imagedestroy($src);
+        imagedestroy($dst);
 
         return $saved ? $filename : null;
             

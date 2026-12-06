@@ -5,6 +5,8 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Repository\UserRepository;
+use App\Utils\AuthHelper;
+use App\Utils\Csrf;
 
 
 Class AdminController extends Controller{
@@ -23,19 +25,14 @@ Class AdminController extends Controller{
 
     public function index(): void{
 
-        if(!isset($_SESSION["user"])){
+        if(!AuthHelper::check()){
             $this->redirect("/");
             exit;
         }
 
 
-        if(!\App\Utils\AuthHelper::isAdmin()){
+        if(!AuthHelper::isAdmin()){
             $this->redirect("/profile");
-            exit;
-        }
-
-        if($this->userRepository->isBanned(\App\Utils\AuthHelper::user()["id"])){
-            $this->redirect("/profile"); //Страницы для забаненных пока нет, временно кидаем на профиль
             exit;
         }
 
@@ -133,19 +130,19 @@ Class AdminController extends Controller{
 
     public function saveUser() : void{
 
-        if(!isset($_SESSION["user"])){
+        if (!Csrf::verifyRequest()) {
+            http_response_code(403);
+            exit('Недействительный запрос. Обновите страницу.');
+        }
+
+        if(!AuthHelper::check()){
             $this->redirect("/");
             exit;
         }
 
 
-        if(!\App\Utils\AuthHelper::isAdmin()){
+        if(!AuthHelper::isAdmin()){
             $this->redirect("/profile");
-            exit;
-        }
-
-        if($this->userRepository->isBanned(\App\Utils\AuthHelper::user()["id"])){
-            $this->redirect("/profile"); //Страницы для забаненных пока нет, временно кидаем на профиль
             exit;
         }
 
@@ -153,24 +150,24 @@ Class AdminController extends Controller{
         $role = $_POST["role"];
         $isBanned = $_POST["is_banned"]; //string 'true' 'false'
 
-        if($userId === $_SESSION["user"]["id"]){
-            $this->redirect('admin');
+        if($userId === (int)$_SESSION["user"]["id"]){
+            $this->redirect('/admin');
             exit;
         }
 
         if($role !== 'admin' && $role !== 'user'){
-            $this->redirect('admin');
+            $this->redirect('/admin');
             exit;
         }
 
 
         if($isBanned !== 'true' && $isBanned !== 'false'){
-            $this->redirect('admin');
+            $this->redirect('/admin');
             exit;
         }
 
         if(!$this->userRepository->userExists($userId)){
-            $this->redirect('admin');
+            $this->redirect('/admin');
             exit;
         }
 
@@ -188,13 +185,13 @@ Class AdminController extends Controller{
 
         }catch(\Throwable $e){
             $this->userRepository->rollBack();
-            $this->redirect('admin');
+            $this->redirect('/admin');
             exit;
         }
 
 
 
-        $this->redirect('admin');
+        $this->redirect('/admin');
 
     }
 

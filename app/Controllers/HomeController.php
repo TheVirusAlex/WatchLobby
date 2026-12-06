@@ -27,7 +27,7 @@ Class HomeController extends Controller{
     }
 
     public function about() : void{
-        $this->view("about", []);
+        $this->view("about", ["title" => "О нас"]);
     }
 
     public function tos() : void{
