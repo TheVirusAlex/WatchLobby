@@ -3,3 +3,4 @@
 /public/uploads/
 /config/db.php
 /config/websocket.php
+/config/video.php

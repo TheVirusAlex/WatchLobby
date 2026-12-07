@@ -15,9 +15,9 @@
             </ul><a class="base-btn secondary-btn" href="/createroom">Начать просмотр</a>
         </article>
         <article class="content-card tariff-card premium-card">
-            <p class="eyebrow">Расширенные возможности</p>
             <h2>Premium</h2>
-            <p class="price"><?= htmlspecialchars((string)($data['price'] ?? 'Цена уточняется')) ?></p>
+            <p class="price"><?= htmlspecialchars((string)($data['price'] ?? '299 руб./месяц')) ?></p>
+            <p class="eyebrow">Расширенные возможности</p>
             <ul>
                 <li>До 10 комнат</li>
                 <li>До 10 участников</li>

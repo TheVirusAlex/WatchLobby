@@ -9,10 +9,10 @@ use App\Utils\AuthHelper;
 use App\Utils\Csrf;
 use App\Utils\Validator;
 
-Class AuthController extends Controller{
+class AuthController extends Controller{
 
 
-    CONST MIN_PASSWORD_LENGTH = 8;
+    const MIN_PASSWORD_LENGTH = 8;
     private UserRepository $userRepository;
 
     private array $errorList = [
@@ -72,6 +72,11 @@ Class AuthController extends Controller{
             exit;
         }
 
+        if (!\App\Utils\Legal::validForm()) {
+            $this->view('register', ['error' => 'Подтвердите актуальные документы и возраст.']);
+            return;
+        }
+
         $validateData = Validator::validateRegistration();
 
         if(isset($validateData["error"])){
@@ -95,10 +100,13 @@ Class AuthController extends Controller{
                 exit;
             }
 
+            $this->userRepository->beginTransaction();
             $this->userRepository->create($login, $email, $password_hash);
 
             $user = $this->userRepository->getUserByLogin($login)[0];
-        
+            \App\Utils\Legal::record('u:' . $user['id']);
+            $this->userRepository->commit();
+
             $this->revokeRoomSession();
             session_regenerate_id(true);
 
@@ -108,10 +116,11 @@ Class AuthController extends Controller{
                 'role' => $user['role'],
                 'avatar' => $user['avatar'],
             ];
-        
+
             $this->redirect('/profile');
 
         }catch (\Throwable $e) {
+            $this->userRepository->rollBack();
 
             if ($e instanceof \PDOException && $e->getCode() === '23000') {
                 $this->view('register', ['error' => $this->errorList["sqlError"]]);
@@ -152,7 +161,7 @@ Class AuthController extends Controller{
             $this->view("login", ["error" => $this->errorList["emptyLogin"]]);
             exit;
         }
-            
+
 
         if(!isset($_POST["password"]) || $_POST["password"] == ""){
             $this->view("login", ["error" => $this->errorList["emptyPassword"]]);
@@ -187,10 +196,9 @@ Class AuthController extends Controller{
             exit;
         }
 
-     
 
         $this->revokeRoomSession();
-        session_regenerate_id(true);   
+        session_regenerate_id(true);
 
         $_SESSION['user'] = [
             'id'     => $user['id'],
@@ -202,11 +210,17 @@ Class AuthController extends Controller{
 
         $this->userRepository->updateLastLogin($user['id']);
 
-        $this->redirect("/");
+        $this->redirect(\App\Utils\Legal::accepted('u:' . $user['id']) ? '/' : '/legal/accept');
 
     }
 
 
+    public function resetPassword(): void
+    {
+        if (!Csrf::verifyRequest()) { http_response_code(403); exit('Недействительный запрос.'); }
+        http_response_code(501);
+        $this->view('resetpassword', ['error' => 'Автоматическое восстановление пока не подключено.']);
+    }
 
     private function revokeRoomSession(): void{
         try{
@@ -224,18 +238,13 @@ Class AuthController extends Controller{
         }
 
         $this->revokeRoomSession();
-        $_SESSION = [];                  
-        session_destroy();        
+        $_SESSION = [];
+        session_destroy();
 
-        setcookie(session_name(), '', time() - 3600, '/'); 
+        setcookie(session_name(), '', time() - 3600, '/');
 
         $this->redirect("/");
     }
 
 
-
-
-
 }
-
-?>

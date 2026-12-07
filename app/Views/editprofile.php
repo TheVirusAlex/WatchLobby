@@ -11,12 +11,12 @@
         </a>
         Редактировать профиль
     </h1>
-    
+
     <div class="editprofile-block">
 
         <div class="editprofile-block-avatar">
 
-      
+
 
                 <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
                     <img id="avatar-preview" class="profile-user-avatar" src="/uploads/avatars/<?= htmlspecialchars(\App\Utils\AuthHelper::avatar()) ?>" alt="Аватар профиля">
@@ -28,11 +28,12 @@
 
                 <button id="loadAvatarBtn" class="base-btn editavatar" type="button">Изменить аватарку</button>
 
-                    <input form="profile-edit-form" id="loadAvatarInput" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" hidden> 
+                    <input form="profile-edit-form" id="loadAvatarInput" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" hidden>
                     <input form="profile-edit-form" type="hidden" id="avatar-temp-token" name="avatar_temp_token" value="">
+                    <input form="profile-edit-form" type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
 
                 <p class="editavatar-hint">Рекомендуемый размер: 200x200.<br> Форматы: JPG, PNG</p>
-      
+
 
 
         </div>

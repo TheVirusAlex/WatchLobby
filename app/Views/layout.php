@@ -1,15 +1,23 @@
+<?php
+    $pagePath = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
+    $isWatchRoom = $pagePath === '/room';
+    $isLegalPage = in_array($pagePath, ['/tos', '/privacy'], true);
+?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=6">
-    <link rel="stylesheet" href="/css/responsive.css?v=6">
-    <link rel="stylesheet" href="/css/interface.css?v=9">
+    <link rel="stylesheet" href="/css/style.css?v=11">
+
+    <?php if($isWatchRoom): ?>
+        <link rel="stylesheet" href="/css/room.css?v=3">
+    <?php endif; ?>
+
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
-<body>
+<body<?= $isWatchRoom ? ' class="watch-room-page"' : ($isLegalPage ? ' class="legal-page"' : '') ?>>
     <header class="header">
         <div class="header-logo">
             <img class="header-logo-img" src="/images/logo.svg" alt="Логотип">
@@ -68,7 +76,7 @@
             <a class="base-btn button-register" href="/register">Регистрация</a>
 
             <?php endif; ?>
-            
+
         </div>
     </header>
     <main class="main-content">
@@ -77,10 +85,10 @@
         </div>
     </main>
     <footer class="footer">
-        <div><a class="header-logo-title" href="/">WatchLobby</a><p>Смотрите вместе, где бы вы ни были.</p></div>
+        <div><a class="header-logo-title" href="/">WatchLobby</a><p>Смотрите вместе, даже на расстоянии.</p></div>
         <nav aria-label="Дополнительная навигация"><a href="/about">О нас</a><a href="/tos">Условия использования</a><a href="/privacy">Конфиденциальность</a><a href="/premium">Премиум</a></nav>
-        <small>© <?= date('Y') ?> WatchLobby · <a href="https://www.magnific.com/">Иллюстрация: Magnific</a></small>
+        <small>© <?= date('Y') ?> WatchLobby · <a href="https://www.magnific.com/">Designed by: Magnific</a></small>
     </footer>
-    <script src="/js/interface.js?v=3" defer></script>
+    <script src="/js/interface.js?v=4" defer></script>
 </body>
 </html>

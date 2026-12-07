@@ -6,7 +6,7 @@ use App\Core\Database as db;
 
 class RoomMemberRepository{
 
-    private const FIELDS = "m.*, COALESCE(u.login, m.guest_name) AS login, u.is_banned AS user_banned, u.is_deleted AS user_deleted, (m.status = 'banned' AND (m.banned_until IS NULL OR m.banned_until > UTC_TIMESTAMP())) AS banned, (m.muted_until IS NOT NULL AND m.muted_until > UTC_TIMESTAMP()) AS muted";
+    private const FIELDS = "m.*, COALESCE(u.login, m.guest_name) AS login, u.avatar AS avatar, u.is_banned AS user_banned, u.is_deleted AS user_deleted, (m.status = 'banned' AND (m.banned_until IS NULL OR m.banned_until > UTC_TIMESTAMP())) AS banned, (m.muted_until IS NOT NULL AND m.muted_until > UTC_TIMESTAMP()) AS muted";
 
     public function find(int $roomId, array $identity): array|false{
 
@@ -35,7 +35,7 @@ class RoomMemberRepository{
     }
 
     public function pending(int $roomId): array{
-        $sql = "SELECT m.id, COALESCE(u.login, m.guest_name) AS login FROM room_members m LEFT JOIN users u ON u.id = m.user_id WHERE m.room_id = ? AND m.status = 'pending' AND (m.user_id IS NULL OR (u.is_banned = 0 AND u.is_deleted = 0)) ORDER BY m.id LIMIT 100";
+        $sql = "SELECT m.id, COALESCE(u.login, m.guest_name) AS login, u.avatar AS avatar FROM room_members m LEFT JOIN users u ON u.id = m.user_id WHERE m.room_id = ? AND m.status = 'pending' AND (m.user_id IS NULL OR (u.is_banned = 0 AND u.is_deleted = 0)) ORDER BY m.id LIMIT 100";
         return db::executeQuery($sql, [$roomId])->fetchAll();
     }
 
@@ -58,7 +58,7 @@ class RoomMemberRepository{
     }
 
     public function listBanned(int $roomId): array{
-        $sql = "SELECT m.id, COALESCE(u.login, m.guest_name) AS login FROM room_members m LEFT JOIN users u ON u.id = m.user_id WHERE m.room_id = ? AND m.status = 'banned' AND (m.banned_until IS NULL OR m.banned_until > UTC_TIMESTAMP()) ORDER BY m.id LIMIT 100";
+        $sql = "SELECT m.id, COALESCE(u.login, m.guest_name) AS login, u.avatar AS avatar FROM room_members m LEFT JOIN users u ON u.id = m.user_id WHERE m.room_id = ? AND m.status = 'banned' AND (m.banned_until IS NULL OR m.banned_until > UTC_TIMESTAMP()) ORDER BY m.id LIMIT 100";
         return db::executeQuery($sql, [$roomId])->fetchAll();
     }
 

@@ -4,7 +4,7 @@ namespace App\Utils;
 
 class AvatarProcessor{
 
-    /* 
+    /*
     Обрабатываем загруженную аватарку, проверяем на безопасность и отправляем в temp
     До подтверждения(сохранения) пользователем.
     */
@@ -29,23 +29,21 @@ class AvatarProcessor{
                 unlink($staleFile);
             }
         }
-        
-        
+
+
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
 
         $mime = $finfo->file($file);
 
         if(!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true))
             return null;
-    
-        
 
 
         $info = @getimagesize($file);
 
-        if(!$info) 
+        if(!$info)
             return null;
-        
+
 
         $width = $info[0];
         $height = $info[1];
@@ -63,9 +61,9 @@ class AvatarProcessor{
 
         if(!$src)
             return null;
-        
+
         $short = min($width, $height);
-        
+
         $srcX = (int)(($width - $short) / 2);
 
         $srcY = (int)(($height - $short) / 2);
@@ -100,10 +98,7 @@ class AvatarProcessor{
         imagedestroy($dst);
 
         return $saved ? $filename : null;
-            
+
 
     }
 }
-
-
-?>

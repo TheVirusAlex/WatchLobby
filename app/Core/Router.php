@@ -3,7 +3,6 @@
 namespace App\Core;
 
 
-
 class Router{
 
     //Таблица маршрутов

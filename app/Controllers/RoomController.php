@@ -63,6 +63,33 @@ class RoomController extends Controller{
 
     }
 
+    public function legalForm(): void
+    {
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        $this->view('legal-confirm', ['room_id' => $this->roomId($_GET['room_id'] ?? null), 'invite' => is_string($_GET['invite'] ?? null) ? $_GET['invite'] : '']);
+    }
+
+    public function acceptLegal(): void
+    {
+        $this->csrf();
+        $id = $this->roomId($_POST['room_id'] ?? null);
+        $invite = $this->post('invite');
+        try {
+            \App\Core\Database::beginTransaction();
+            \App\Utils\Legal::record(\App\Utils\Legal::actor($this->identity()));
+            \App\Core\Database::commit();
+        } catch (\DomainException $e) {
+            \App\Core\Database::rollBack();
+            $this->view('legal-confirm', ['error' => $e->getMessage(), 'room_id' => $id, 'invite' => $invite]);
+            return;
+        } catch (\Throwable $e) {
+            \App\Core\Database::rollBack();
+            throw $e;
+        }
+        $this->redirect($id ? '/room?id=' . $id . '&invite=' . rawurlencode($invite) : '/');
+    }
+
     public function createRoom(): void{
 
         if(!AuthHelper::check())
@@ -94,9 +121,7 @@ class RoomController extends Controller{
             if($name === '' || !preg_match('/^.{1,100}$/usD', $name))
                 throw new \DomainException('Название: от 1 до 100 символов.');
 
-            $parts = parse_url($url);
-            if(strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL) || !is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['https', 'http'], true) || isset($parts['user']) || isset($parts['pass']) || !preg_match('/\.(mp4|webm)$/iD', $parts['path'] ?? ''))
-                throw new \DomainException('Укажите прямую HTTP(S)-ссылку на MP4 или WebM.');
+            $source = \App\Utils\VideoSource::parse($url);
 
             if($max < 2 || $max > 10)
                 throw new \DomainException('Недопустимый лимит участников.');
@@ -120,7 +145,8 @@ class RoomController extends Controller{
 
             $id = $this->roomRepository->create((int)AuthHelper::user()['id'], [
                 'name' => $name,
-                'video_url' => $url,
+                'video_url' => $source['url'],
+                'video_provider' => $source['provider'],
                 'cover' => $cover,
                 'is_private' => (int)$private,
                 'requires_approval' => (int)($this->post('withoutApproval') !== '1'),
@@ -147,7 +173,7 @@ class RoomController extends Controller{
     public function room(): void{
 
         header('Cache-Control: no-store');
-        header('Referrer-Policy: no-referrer');
+        header('Referrer-Policy: strict-origin');
         $id = $this->roomId($_GET['id'] ?? null);
         $room = $this->roomRepository->getRoom($id);
 
@@ -156,7 +182,7 @@ class RoomController extends Controller{
             return;
         }
 
-        if(!$this->roomRepository->isAvailable($room)){
+        if(!\App\Utils\VideoSource::enabled($room['video_provider'] ?? 'direct') || !$this->roomRepository->isAvailable($room)){
             $this->error('Комната заблокирована или подписка владельца истекла.');
             return;
         }
@@ -173,6 +199,13 @@ class RoomController extends Controller{
             return;
         }
 
+        if (!\App\Utils\Legal::accepted(\App\Utils\Legal::actor($identity))) {
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                $this->error('Сначала подтвердите юридические документы.');
+                return;
+            }
+            $this->redirect('/legal/accept?room_id=' . $id . '&invite=' . rawurlencode(is_string($_GET['invite'] ?? null) ? $_GET['invite'] : ''));
+        }
         $owner = $identity['user_id'] === (int)$room['owner_id'];
         $member = $this->memberRepository->find($id, $identity);
 
@@ -206,7 +239,7 @@ class RoomController extends Controller{
             return;
         }
 
-        $this->view('room', ['title' => $room['name'], 'room' => $room, 'member' => $member, 'owner' => $owner]);
+        $this->view('room', ['title' => $room['name'], 'room' => $room, 'member' => $member, 'owner' => $owner, 'drive_key' => \App\Utils\VideoSource::config()['drive_browser_key'] ?? '']);
 
     }
 
@@ -215,7 +248,7 @@ class RoomController extends Controller{
         $this->csrf();
         $id = $this->roomId($_POST['room_id'] ?? null);
         $room = $this->roomRepository->getRoom($id);
-        if(!$room || !$this->roomRepository->isAvailable($room)){
+        if(!$room || !\App\Utils\VideoSource::enabled($room['video_provider'] ?? 'direct') || !$this->roomRepository->isAvailable($room)){
             $this->error('Комната недоступна.');
             return;
         }
@@ -232,6 +265,13 @@ class RoomController extends Controller{
             return;
         }
 
+        if (!\App\Utils\Legal::accepted(\App\Utils\Legal::actor($identity))) {
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                $this->error('Сначала подтвердите юридические документы.');
+                return;
+            }
+            $this->redirect('/legal/accept?room_id=' . $id . '&invite=' . rawurlencode(is_string($_GET['invite'] ?? null) ? $_GET['invite'] : ''));
+        }
         $owner = $identity['user_id'] === (int)$room['owner_id'];
         $member = $this->memberRepository->find($id, $identity);
         if($member)
@@ -273,8 +313,8 @@ class RoomController extends Controller{
             $identity = null;
         }
 
-        $member = $room && $identity ? $this->memberRepository->find((int)$room['id'], $identity) : false;
-        if(!$room || !$this->roomRepository->isAvailable($room) || !$member || $member['status'] !== 'approved' || (!$room['allow_guests'] && $member['user_id'] === null)){
+        $member = $room && $identity && \App\Utils\Legal::accepted(\App\Utils\Legal::actor($identity)) ? $this->memberRepository->find((int)$room['id'], $identity) : false;
+        if(!$room || !\App\Utils\VideoSource::enabled($room['video_provider'] ?? 'direct') || !$this->roomRepository->isAvailable($room) || !$member || $member['status'] !== 'approved' || (!$room['allow_guests'] && $member['user_id'] === null)){
             http_response_code(403);
             echo json_encode(['error' => 'Доступ запрещён.']);
             return;
@@ -294,16 +334,63 @@ class RoomController extends Controller{
             return;
         }
 
+        if (AuthHelper::isAdmin() && $this->post('return') === 'admin') {
+            \App\Repository\ReportRepository::audit((int)AuthHelper::user()['id'], 'room:delete', 'room', $this->roomId($_POST['room_id'] ?? null));
+        }
         $this->redirect($this->post('return') === 'admin' && AuthHelper::isAdmin() ? '/admin/rooms' : '/profile');
     }
 
-    public function sendReport(): void{
+    private function reportTarget(array $query, array $identity): array
+    {
+        $type = $query['target_type'] ?? 'room';
+        $roomId = $this->roomId($query['room_id'] ?? null);
+        $room = $roomId ? $this->roomRepository->getRoom($roomId) : false;
+        $member = $room ? $this->memberRepository->find($roomId, $identity) : false;
+        if ($roomId && (!$room || $room['is_deleted'] || ($room['is_private'] && (!$member || $member['status'] !== 'approved')))) {
+            throw new \DomainException('Комната недоступна.');
+        }
+        if ($type === 'room' && $room) {
+            return ['target_type' => 'room', 'target_id' => $roomId, 'room_id' => $roomId, 'target_name' => $room['name']];
+        }
+        if ($type === 'member' && $room && $member && $member['status'] === 'approved') {
+            $target = $this->memberRepository->get((int)($query['member_id'] ?? 0));
+            if ($target && (int)$target['room_id'] === $roomId && $target['id'] != $member['id']) {
+                return ['target_type' => $target['user_id'] === null ? 'guest' : 'user', 'target_id' => (int)($target['user_id'] ?? $target['id']), 'room_id' => $roomId, 'target_name' => $target['login']];
+            }
+        }
+        if ($type === 'user') {
+            $id = $this->roomId($query['user_id'] ?? null);
+            $target = (new \App\Repository\UserRepository())->getPublicProfileById($id);
+            if ($target && $id !== $identity['user_id']) {
+                return ['target_type' => 'user', 'target_id' => $id, 'room_id' => $roomId, 'target_name' => $target['login']];
+            }
+        }
+        throw new \DomainException('Объект жалобы недоступен.');
+    }
+
+    public function sendReport(): void
+    {
         $this->csrf();
-        $this->error('Серверный модуль жалоб ещё не реализован.', 501);
+        try {
+            $identity = $this->identity();
+            if (!\App\Utils\Legal::accepted(\App\Utils\Legal::actor($identity))) {
+                \App\Utils\Legal::record(\App\Utils\Legal::actor($identity));
+            }
+            $target = $this->reportTarget($_POST, $identity);
+            (new \App\Repository\ReportRepository())->create($identity, $target, $this->post('reason'), trim($this->post('description')));
+            $this->view('report', ['success' => true]);
+        } catch (\DomainException $e) {
+            $this->view('report', ['error' => $e->getMessage()]);
+        }
     }
 
-    public function reportForm(): void{
-        $this->view('report', []);
+    public function reportForm(): void
+    {
+        try {
+            $target = $this->reportTarget($_GET, $this->identity());
+            $this->view('report', ['target' => $target, 'query' => $_GET]);
+        } catch (\DomainException $e) {
+            $this->view('report', ['error' => $e->getMessage()]);
+        }
     }
-
 }

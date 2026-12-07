@@ -50,7 +50,7 @@ class RoomSocket{
     }
 
     private function canJoin(array $room, array $member): bool{
-        return $this->roomRepository->isAvailable($room) && $member['status'] === 'approved' && !$member['user_banned'] && !$member['user_deleted'] && ($room['allow_guests'] || $member['user_id'] !== null);
+        return \App\Utils\VideoSource::enabled($room['video_provider'] ?? 'direct') && $this->roomRepository->isAvailable($room) && $member['status'] === 'approved' && !$member['user_banned'] && !$member['user_deleted'] && ($room['allow_guests'] || $member['user_id'] !== null);
     }
 
     private function isOwner(array $room, array $member): bool{
@@ -66,7 +66,7 @@ class RoomSocket{
         foreach($this->rooms[$roomId]['connections'] ?? [] as $id){
             $member = $this->connections[$id]['member'] ?? null;
             if($member)
-                $members[(int)$member['id']] = ['id' => (int)$member['id'], 'login' => $member['login'], 'role' => $this->isOwner($this->rooms[$roomId]['room'], $member) ? 'owner' : $member['role'], 'muted' => (bool)$member['muted']];
+                $members[(int)$member['id']] = ['id' => (int)$member['id'], 'login' => $member['login'], 'avatar' => $member['avatar'] ?? null, 'role' => $this->isOwner($this->rooms[$roomId]['room'], $member) ? 'owner' : $member['role'], 'muted' => (bool)$member['muted']];
         }
         return $members;
     }
@@ -100,7 +100,7 @@ class RoomSocket{
         $member = $this->memberRepository->consumeTicket(is_string($data['ticket'] ?? null) ? $data['ticket'] : '');
         $room = $member ? $this->roomRepository->getRoom((int)$member['room_id']) : false;
 
-        if(!$room || !$this->canJoin($room, $member)){
+        if(!$room || !$this->canJoin($room, $member) || !\App\Utils\Legal::accepted(\App\Utils\Legal::actor($member))){
             $this->reject($connection, 'Доступ к комнате запрещён.');
             return;
         }
@@ -123,7 +123,7 @@ class RoomSocket{
         $this->connections[$connection->id]['member'] = $member;
         $this->connections[$connection->id]['session_hash'] = $member['session_hash'];
         $this->rooms[$roomId]['connections'][$connection->id] = $connection->id;
-        $this->send($connection, ['type' => 'joined', 'self' => (int)$member['id'], 'owner' => $this->isOwner($room, $member), 'moderator' => $this->canModerate($room, $member), 'history' => $this->messageRepository->history($roomId), 'video_url' => $room['video_url']]);
+        $this->send($connection, ['type' => 'joined', 'self' => (int)$member['id'], 'owner' => $this->isOwner($room, $member), 'moderator' => $this->canModerate($room, $member), 'history' => $this->messageRepository->history($roomId), 'video_url' => $room['video_url'], 'video_provider' => $room['video_provider'] ?? 'direct']);
         $this->send($connection, $this->state($roomId));
         $this->publishMembers($roomId);
         $this->publishModeration($roomId);
@@ -355,7 +355,7 @@ class RoomSocket{
                         continue;
                     $entry = $this->connections[$id];
                     $member = $this->memberRepository->get((int)$entry['member']['id']);
-                    if(!$room || !$member || !$this->canJoin($room, $member) || !$this->memberRepository->validSession($entry['session_hash']))
+                    if(!$room || !$member || !$this->canJoin($room, $member) || !$this->memberRepository->validSession($entry['session_hash']) || !\App\Utils\Legal::accepted(\App\Utils\Legal::actor($member)))
                         $this->reject($entry['connection'], 'Комната или участник заблокированы.');
                     else
                         $this->connections[$id]['member'] = $member;

@@ -81,9 +81,19 @@ class RoomRepository{
 
     }
 
-    public function getAdminRooms(): array{
-        $sql = 'SELECT ' . self::FIELDS . ' FROM rooms r JOIN users u ON u.id = r.owner_id WHERE r.is_deleted = 0 ORDER BY r.id DESC LIMIT 200';
-        return db::executeQuery($sql)->fetchAll();
+    public function getAdminRooms(int $id = 0): array
+    {
+        $sql = 'SELECT ' . self::FIELDS . ' FROM rooms r JOIN users u ON u.id = r.owner_id';
+        if ($id > 0) {
+            return db::executeQuery($sql . ' WHERE r.id = ?', [$id])->fetchAll();
+        }
+        return db::executeQuery($sql . ' WHERE r.is_deleted = 0 ORDER BY r.id DESC LIMIT 200')->fetchAll();
+    }
+
+    public function countAvailable(): int
+    {
+        $sql = 'SELECT COUNT(*) FROM rooms r JOIN users u ON u.id = r.owner_id WHERE r.is_deleted = 0 AND r.is_banned = 0 AND u.is_banned = 0 AND u.is_deleted = 0 AND NOT ' . self::FROZEN . ' AND (r.is_private = 1 OR ' . self::PREMIUM . ')';
+        return (int)db::executeQuery($sql)->fetchColumn();
     }
 
     // Общий метод удаления владельцем и администратором. Авторизацию проверяем в самом запросе.

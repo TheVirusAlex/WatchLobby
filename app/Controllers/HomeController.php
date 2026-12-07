@@ -7,7 +7,7 @@ use App\Core\Controller;
 use App\Repository\UserRepository;
 
 
-Class HomeController extends Controller{
+class HomeController extends Controller{
 
     private UserRepository $userRepository;
 
@@ -120,7 +120,4 @@ Class HomeController extends Controller{
     }
 
 
-
 }
-
-?>

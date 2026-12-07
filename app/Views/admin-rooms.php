@@ -4,6 +4,7 @@
         <table class="users-table admin-records-table admin-card-table">
             <thead><tr><th>ID</th><th>Название</th><th>Статус</th><th>Действия</th></tr></thead>
             <tbody>
+            <?php if (empty($data['rooms'])): ?><tr><td colspan="4">Комнаты не найдены.</td></tr><?php endif; ?>
             <?php foreach($data['rooms'] ?? [] as $room): ?>
                 <tr>
                     <td data-label="ID"><?= (int)$room['id'] ?></td>

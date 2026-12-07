@@ -126,24 +126,6 @@ if(paymentBtn){
     });
 }
 
-const chatForm = document.querySelector('[data-demo-chat]');
-if(chatForm){
-    chatForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const input = document.getElementById('chat-input');
-        const message = input.value.trim();
-        if(!message) return;
-        const messages = document.getElementById('chat-messages');
-        messages.querySelector('.chat-empty')?.remove();
-        const item = document.createElement('p');
-        item.className = 'chat-message';
-        item.textContent = 'Вы: ' + message;
-        messages.append(item);
-        messages.scrollTop = messages.scrollHeight;
-        input.value = '';
-        input.focus();
-    });
-}
 
 // Меню профиля: мышь, касание и клавиатура
 document.querySelectorAll('.header-profile-user[aria-controls]').forEach((button) => {
@@ -179,22 +161,11 @@ document.querySelectorAll('.header-profile-user[aria-controls]').forEach((button
     });
 });
 
-// Модальные окна администрирования. До подключения backend формы не отправляют POST.
-const moderationResult = document.querySelector('[data-moderation-result]');
+// Модальные окна администрирования.
 const openModeration = (dialog, trigger) => {
     dialog.trigger = trigger;
-    dialog.querySelector('[data-dialog-mode]').textContent = trigger.closest('[data-moderation-row]').dataset.demo === '1'
-        ? 'Демо-режим: изменения только на этой странице.'
-        : 'Предпросмотр формы: серверная обработка ещё не подключена.';
+    dialog.querySelector('[data-dialog-mode]').textContent = 'Решение сохраняется на сервере.';
     dialog.showModal();
-};
-const finishModeration = (dialog, message) => {
-    dialog.close();
-    if(moderationResult) moderationResult.textContent = message;
-};
-const setStatus = (status, value) => {
-    status.dataset.status = value;
-    status.textContent = value;
 };
 document.querySelectorAll('.admin-dialog').forEach((dialog) => {
     dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
@@ -203,56 +174,6 @@ document.querySelectorAll('.admin-dialog').forEach((dialog) => {
     dialog.addEventListener('close', () => dialog.trigger?.focus());
 });
 
-const roomDialog = document.getElementById('room-moderation-dialog');
-if(roomDialog){
-    const form = roomDialog.querySelector('form');
-    const reason = form.elements.ban_reason;
-    const confirm = form.querySelector('[data-room-confirm]');
-    document.querySelectorAll('[data-room-moderation]').forEach((button) => {
-        button.addEventListener('click', () => {
-            const banned = button.dataset.banned === '1';
-            form.reset();
-            form.elements.room_id.value = button.dataset.id;
-            form.elements.action.value = banned ? 'unban' : 'ban';
-            roomDialog.querySelector('h2').textContent = banned ? 'Разблокировка комнаты' : 'Блокировка комнаты';
-            form.querySelector('[data-room-subject]').textContent = '#' + button.dataset.id + ' · ' + button.dataset.name;
-            form.querySelector('[data-ban-field]').hidden = banned;
-            form.querySelector('[data-unban-field]').hidden = !banned;
-            form.querySelector('[data-current-reason]').textContent = button.dataset.reason || 'Причина не указана';
-            reason.disabled = banned;
-            reason.required = !banned;
-            reason.setCustomValidity('');
-            confirm.textContent = banned ? 'Разблокировать' : 'Заблокировать';
-            confirm.classList.toggle('danger-btn', !banned);
-            openModeration(roomDialog, button);
-        });
-    });
-    reason.addEventListener('input', () => reason.setCustomValidity(''));
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const button = roomDialog.trigger;
-        const row = button.closest('[data-moderation-row]');
-        const ban = form.elements.action.value === 'ban';
-        if(ban && !reason.value.trim()){
-            reason.setCustomValidity('Укажите причину блокировки.');
-            reason.reportValidity();
-            return;
-        }
-        if(row.dataset.demo !== '1'){
-            finishModeration(roomDialog, 'Форма проверена. Изменения не отправлены на сервер.');
-            return;
-        }
-        const status = row.querySelector('.admin-status');
-        if(ban) button.dataset.previousStatus = status.dataset.status;
-        setStatus(status, ban ? 'Заблокирована' : button.dataset.previousStatus);
-        button.dataset.banned = ban ? '1' : '0';
-        button.dataset.reason = ban ? reason.value.trim() : '';
-        button.textContent = ban ? 'Разблокировать' : 'Заблокировать';
-        button.classList.toggle('danger-btn', !ban);
-        button.classList.toggle('admin-secondary-btn', ban);
-        finishModeration(roomDialog, 'Демо: комната #' + button.dataset.id + (ban ? ' заблокирована.' : ' разблокирована.'));
-    });
-}
 
 const reportDialog = document.getElementById('report-review-dialog');
 if(reportDialog){
@@ -289,25 +210,5 @@ if(reportDialog){
             openModeration(reportDialog, button);
         });
     });
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const button = reportDialog.trigger;
-        const row = button.closest('[data-moderation-row]');
-        if(row.dataset.demo !== '1'){
-            finishModeration(reportDialog, 'Форма проверена. Изменения не отправлены на сервер.');
-            return;
-        }
-        setStatus(row.querySelector('.admin-status'), statusSelect.selectedOptions[0].textContent);
-        button.dataset.note = form.elements.moderator_note.value.trim();
-        finishModeration(reportDialog, 'Демо: статус жалобы #' + button.dataset.id + ' обновлён.');
-    });
-}
+ }
 
-const demoReportForm = document.querySelector('[data-demo-report]');
-if(demoReportForm){
-    demoReportForm.querySelector('button[type=submit]').disabled = false;
-    demoReportForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        demoReportForm.querySelector('[data-demo-report-result]').textContent = 'Демо: форма проверена, жалоба не отправлена на сервер.';
-    });
-}
