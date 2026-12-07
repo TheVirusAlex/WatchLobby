@@ -17,7 +17,7 @@ img{max-width: 100%; object-fit: cover;}
 .header-search-input{flex: 1; max-width: 300px; min-width: 140px; height: auto;}
 .header-search-loupe{left: auto; right: 12px; top: 12px;}
 .menu-toggle{display: none;}
-.base-input,.base-input.login,.base-input.password,.base-input.room-name,.base-input.room-url{height: auto; min-height: 42px; padding: 10px 12px; font-size: 14px; color: var(--base-font-color);}
+.base-input,.base-input.login,.base-input.password,.base-input.room-name,.base-input.room-url{min-height: 36px; padding: 10px 12px; font-size: 14px; color: var(--base-font-color);}
 .base-input.search-input{padding-right: 34px;}
 .base-input:focus{border: 2px solid var(--input-text-borderfocus);}
 .base-input::placeholder{color: #98b5da;}
@@ -56,7 +56,7 @@ textarea.base-input{resize: vertical; min-height: 110px;}
     width: fit-content;
     max-width: 100%;
     height: auto;
-    min-height: 40px;
+    min-height: 25px;
     padding: 8px 15px;
     line-height: 1.35;
     text-align: center;
@@ -88,7 +88,6 @@ textarea.base-input{resize: vertical; min-height: 110px;}
     margin-top: 40px;
     min-height: 0;
     padding: clamp(18px, 4vw, 48px);
-    border: 1px solid var(--block-border-color);
     border-radius: 12px;
     background: none;
 }
@@ -145,7 +144,7 @@ textarea.base-input{resize: vertical; min-height: 110px;}
 .chat-heading small{display: block; margin-top: 3px; font-size: 11px;}
 .chat-messages{flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior-y: contain; scrollbar-width: thin;}
 .chat-form{display: flex; flex: 0 0 auto; align-items: center; gap: 8px;}
-.base-btn.chat-send{width: 42px; min-height: 42px; padding: 0; align-self: center;}
+.base-btn.chat-send{width: 42px; min-height: 25px; padding: 0; align-self: center;}
 .watch-room .page-heading .base-btn{align-self: center;}
 
 @media (max-width: 760px){
@@ -155,7 +154,7 @@ textarea.base-input{resize: vertical; min-height: 110px;}
     .hero-cards{margin-top: 18px;}
     .about-intro{grid-template-columns: 1fr;}
     .about-illustration img{max-height: 210px;}
-    .base-btn{min-height: 40px; padding: 8px 12px;}
+    .base-btn{min-height: 25px; padding: 8px 12px;}
     .room-card .base-btn{margin-left: auto;}
     .watch-room{margin-top: 12px; padding: 12px;}
     .watch-room .page-heading{gap: 6px 10px; margin-bottom: 10px;}

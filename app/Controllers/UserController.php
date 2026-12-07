@@ -176,7 +176,7 @@ class UserController extends Controller{
         return ["OK" => "nochange"];
     }
 
-    private function avatarEndUpdate(bool $success, string $token, $userData) : void{
+    private function avatarEndUpdate(bool $success, string $token, array $userData) : void{
         if($success){
 
             if($token !== ''){

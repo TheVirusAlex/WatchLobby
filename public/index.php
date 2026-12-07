@@ -87,7 +87,10 @@
     $router->get('/admin/reports', [AdminController::class, 'reports']);
     $router->get('/admin/statistics', [AdminController::class, 'statistics']);
 
+    $router->get('/user', [HomeController::class, 'publicProfile']);
     $router->notFound([HomeController::class, 'notFound']);
+
+    $router->serverError([HomeController::class, 'serverError']);
 
     $router->dispatch($_SERVER['REQUEST_METHOD'], $uri);
 

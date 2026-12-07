@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /admin
+Disallow: /profile
+Disallow: /editprofile
+Disallow: /logout
+Disallow: /createroom
+Disallow: /room$
+Disallow: /room?
+Disallow: /room/
+Disallow: /report
+Disallow: /payment
+
+Sitemap: https://watchlobby.ru/sitemap.xml

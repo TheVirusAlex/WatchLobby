@@ -19,7 +19,7 @@
         <?php endforeach; ?>
         <?php if (empty($data['rooms'])): ?><div class="empty-block">
                 <h2>Комнаты не найдены</h2>
-                <p>Создайте свою комнату или попробуйте другой запрос.</p><a href="/createroom" class="base-btn action-btn">Создать комнату</a>
+                <p>Создайте свою комнату или попробуйте другой запрос.</p>
             </div><?php endif; ?>
     </div>
 </section>

@@ -28,6 +28,7 @@
         </div>
         <button class="base-btn passw" type="submit">Зарегистрироваться</button>
 
+        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
     </form>
 
     <div class="auth-form-caption">

@@ -115,6 +115,10 @@ Class HomeController extends Controller{
         $this->view("404", []);
     }
 
+    public function serverError() :  void{
+        $this->view("500", ["title" => "Произошла ошибка"]);
+    }
+
 
 
 }

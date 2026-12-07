@@ -19,6 +19,9 @@
 
         <div class="auth-form-password">
             <label class="auth-form-label" for="password-input">Пароль: </label>
+
+            <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+            
             <input id="password-input" class="base-input password" type="password" placeholder="Пароль" name="password" autocomplete="current-password" required/>
             <a class="forgot-password" href="/resetpassword">Забыли пароль?</a>
         </div>

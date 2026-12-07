@@ -14,23 +14,14 @@ class Database{
         try{
             if(self::$db === null){
                 $config = require __DIR__ . '/../../config/db.php';
-                $host = $config['host'];
-                $port = $config['port'] ?? null;
+                $port = $config['port'] ?? 3306;
 
-                if ($port === null && preg_match('/^([^:]+):(\d+)$/', $host, $matches)) {
-                    $host = $matches[1];
-                    $port = (int)$matches[2];
-                }
+                $dsn = "mysql:host={$config['host']};port={$port};dbname={$config['dbname']};charset={$config['charset']}";
 
-                $dsn = "mysql:host={$host};";
-                if ($port !== null) {
-                    $dsn .= "port={$port};";
-                }
-                $dsn .= "dbname={$config['dbname']};charset={$config['charset']}";
-                self::$db = new PDO($dsn, $config["user"], $config["password"],[
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 5,
+                self::$db = new PDO($dsn, $config['user'], $config['password'], [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_TIMEOUT => 5,
                 ]);
             }
         }catch (\Throwable $e){
