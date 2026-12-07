@@ -9,12 +9,12 @@
     <div class="room-list">
         <?php foreach (($data['rooms'] ?? []) as $room): ?>
             <article class="room-card">
-                <div class="room-cover" aria-hidden="true">▶</div>
+                <div class="room-cover" aria-hidden="true"><?php if(!empty($room['cover'])): ?><img style="width:100%;height:100%;object-fit:cover" src="/uploads/room-covers/<?= htmlspecialchars($room['cover']) ?>" alt=""><?php else: ?>▶<?php endif; ?></div>
                 <div class="room-card-info">
                     <h2><?= htmlspecialchars((string)($room['name'] ?? 'Комната')) ?></h2>
-                    <p>Участников: <?= (int)($room['participants'] ?? 0) ?></p>
+                    <p>До <?= (int)$room['max_participants'] ?> участников</p>
                 </div>
-                <div class="room-card-actions"><a class="base-btn" href="/room?id=<?= (int)($room['id'] ?? 0) ?>">Присоединиться</a><?php if (\App\Utils\AuthHelper::check() && (int)($room['id'] ?? 0) > 0): ?><a class="base-btn secondary-btn" href="/report?room_id=<?= (int)$room['id'] ?>">Пожаловаться</a><?php endif; ?></div>
+                <div class="room-card-actions"><a class="base-btn" href="/room?id=<?= (int)($room['id'] ?? 0) ?>">Присоединиться</a></div>
             </article>
         <?php endforeach; ?>
         <?php if (empty($data['rooms'])): ?><div class="empty-block">

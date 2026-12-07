@@ -83,7 +83,23 @@ Class AdminController extends Controller{
             exit;
         }
 
-        $this->view("admin-rooms",[], self::ADMIN_LAYOUT);
+        $this->view("admin-rooms", ["rooms" => (new \App\Repository\RoomRepository())->getAdminRooms()], self::ADMIN_LAYOUT);
+    }
+
+    public function moderateRoom(): void{
+
+        if(!Csrf::verifyRequest() || !AuthHelper::check() || !AuthHelper::isAdmin()){
+            http_response_code(403);
+            exit('Доступ запрещён.');
+        }
+
+        $id = (int)(filter_var($_POST['room_id'] ?? null, FILTER_VALIDATE_INT) ?: 0);
+        $action = $_POST['action'] ?? '';
+        $reason = is_string($_POST['ban_reason'] ?? null) ? trim($_POST['ban_reason']) : '';
+        if($id > 0 && in_array($action, ['ban', 'unban'], true) && ($action === 'unban' || preg_match('/^.{1,2000}$/usD', $reason)))
+            (new \App\Repository\RoomRepository())->setBanned($id, (int)AuthHelper::user()['id'], $action === 'ban', $action === 'ban' ? $reason : null);
+
+        $this->redirect('/admin/rooms');
     }
 
     public function reports(){

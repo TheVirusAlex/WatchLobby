@@ -22,6 +22,7 @@ class Database{
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_TIMEOUT => 5,
+                    PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
                 ]);
             }
         }catch (\Throwable $e){
@@ -41,7 +42,8 @@ class Database{
     */ 
 
     private static $whitelist = [
-        "users" => ["id", "login", "email", "password_hash", "role", "avatar", "is_banned", "is_deleted", "last_login", "created_at", "updated_at"],
+        "users" => ["id", "login", "email", "password_hash", "role", "avatar", "is_banned", "is_deleted", "last_login", "created_at", "updated_at", "premium", "premium_date"],
+        "rooms" => ["id", "owner_id", "name", "description", "cover", "video_url", "video_position", "is_playing", "video_updated_at", "is_private", "requires_approval", "password_hash", "allow_guests", "max_participants", "premium_required", "is_banned", "ban_reason", "invite_token", "is_deleted", "created_at", "updated_at"],
     
     ];
 
@@ -209,6 +211,14 @@ class Database{
         return $stmt;
     }
 
+
+    public static function lastInsertId(): int{
+        return (int)self::pdo()->lastInsertId();
+    }
+
+    public static function resetConnection(): void{
+        self::$db = null;
+    }
 
     public static function beginTransaction(): void {
         self::pdo()->beginTransaction();

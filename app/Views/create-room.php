@@ -7,14 +7,16 @@
     <?php if ($full): ?>
         <div class="empty-block"><h2>Достигнут лимит комнат</h2><p>Удалите неиспользуемую комнату или измените тариф.</p><a class="base-btn action-btn" href="/premium">Посмотреть тарифы</a></div>
     <?php else: ?>
+    <?php if(!empty($data['error'])): ?><p role="alert"><?= htmlspecialchars($data['error']) ?></p><?php endif; ?>
     <form action="/createroom" method="POST" enctype="multipart/form-data" class="room-form">
+        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token()) ?>">
         <div class="create_room_details main">
             <fieldset class="create_room_details base_info">
                 <legend>Основная информация</legend>
                 <label for="roomName">Название комнаты <span class="required">*</span></label>
-                <input class="base-input room-name" name="roomName" id="roomName" type="text" placeholder="Например: Вечер кино" required>
+                <input class="base-input room-name" maxlength="100" name="roomName" id="roomName" type="text" placeholder="Например: Вечер кино" required>
                 <label for="roomVideoUrl">Ссылка на видео <span class="required">*</span></label>
-                <input class="base-input room-url" name="roomVideoUrl" id="roomVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+                <input class="base-input room-url" name="roomVideoUrl" id="roomVideoUrl" type="url" placeholder="https://example.com/video.mp4" required>
                 <label for="roomCover">Обложка комнаты</label>
                 <div class="upload-block"><span aria-hidden="true">↑</span><input type="file" id="roomCover" name="cover" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG или WebP</small></div>
             </fieldset>
@@ -26,9 +28,14 @@
                     <label class="base-btn access_select"><input name="accessPublic" type="radio" value="True" <?= $premium ? '' : 'disabled' ?>>Публичная</label>
                 </div>
                 <label for="roomLimit">Максимум участников</label>
-                <select class="base-input" id="roomLimit" name="maxParticipants"><option value="2">2 участника</option><?php if ($premium): ?><option value="5">5 участников</option><option value="10">10 участников</option><?php endif; ?></select>
+                <select class="base-input" id="roomLimit" name="maxParticipants">
+                    <?php for($i = 2; $i <= ($premium ? 10 : 3); $i++): ?>
+                        <option value="<?= $i ?>" <?= $i === ($premium ? 10 : 3) ? 'selected' : '' ?>><?= $i ?></option>
+                    <?php endfor; ?>
+                </select>
+                <label class="check-label"><input type="checkbox" name="allowGuests" value="1" checked>Разрешить вход гостям</label>
                 <label class="check-label"><input type="checkbox" name="withoutApproval" value="1">Подключение без одобрения</label>
-                <label class="check-label"><input type="checkbox" name="passwordEnabled" value="1" data-toggle="room-password">Установить пароль</label>
+                <label class="check-label"><input type="checkbox" name="passwordEnabled" value="1">Установить пароль</label>
                 <div id="room-password" class="field-stack" hidden><label for="roomPassword">Пароль комнаты</label><input class="base-input" id="roomPassword" name="password" type="password" disabled></div>
             </fieldset>
         </div>
@@ -36,3 +43,4 @@
     </form>
     <?php endif; ?>
 </section>
+<script src="/js/room-create.js" defer></script>

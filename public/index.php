@@ -34,7 +34,7 @@
     session_set_cookie_params([
         'lifetime' => 0,          // до закрытия браузера
         'path'     => '/',
-        'secure'   => false,       // только по HTTPS
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',       // только по HTTPS
         'httponly' => true,       // JS не прочитает cookie
         'samesite' => 'Strict',   // защита от CSRF
         ]);
@@ -80,6 +80,10 @@
 
     $router->post('/createroom', [RoomController::class, 'saveRoom']);
     $router->get('/room', [RoomController::class, 'room']);
+    $router->post('/room/join', [RoomController::class, 'joinRoom']);
+    $router->post('/room/ticket', [RoomController::class, 'ticket']);
+    $router->post('/room/delete', [RoomController::class, 'deleteRoom']);
+    $router->post('/admin/rooms', [AdminController::class, 'moderateRoom']);
     $router->get('/report', [RoomController::class, 'reportForm']);
     $router->post('/report', [RoomController::class, 'sendReport']);
 

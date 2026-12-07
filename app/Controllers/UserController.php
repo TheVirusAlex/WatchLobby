@@ -31,7 +31,7 @@ class UserController extends Controller{
             exit();
         }
         
-        $this->view('profile', ["title" => "Профиль"]);
+        $this->view('profile', ["title" => "Профиль", "rooms" => (new \App\Repository\RoomRepository())->getOwnedRooms((int)AuthHelper::user()["id"])]);
 
 
     }

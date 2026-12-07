@@ -99,6 +99,7 @@ Class AuthController extends Controller{
 
             $user = $this->userRepository->getUserByLogin($login)[0];
         
+            $this->revokeRoomSession();
             session_regenerate_id(true);
 
             $_SESSION['user'] = [
@@ -188,6 +189,7 @@ Class AuthController extends Controller{
 
      
 
+        $this->revokeRoomSession();
         session_regenerate_id(true);   
 
         $_SESSION['user'] = [
@@ -206,6 +208,14 @@ Class AuthController extends Controller{
 
 
 
+    private function revokeRoomSession(): void{
+        try{
+            (new \App\Repository\RoomMemberRepository())->revokeSession(hash('sha256', session_id()));
+        }catch(\Throwable $e){
+            error_log((string)$e);
+        }
+    }
+
     public function logout() : void{
 
         if (!Csrf::verifyRequest()) {
@@ -213,6 +223,7 @@ Class AuthController extends Controller{
             exit('Недействительный запрос. Обновите страницу.');
         }
 
+        $this->revokeRoomSession();
         $_SESSION = [];                  
         session_destroy();        
 

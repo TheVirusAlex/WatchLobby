@@ -30,3 +30,19 @@
         </form>
     </nav>
 </div>
+
+<section class="page-block">
+    <h2>Мои комнаты</h2>
+    <?php foreach($data['rooms'] ?? [] as $room): ?>
+        <article class="content-card">
+            <h3><?= htmlspecialchars($room['name']) ?></h3>
+            <p><?= $room['is_banned'] ? 'Заблокирована администратором' : ($room['is_frozen'] ? 'Заморожена: Premium истёк' : 'Активна') ?></p>
+            <?php if(!$room['is_banned'] && !$room['is_frozen']): ?><a class="base-btn" href="/room?id=<?= (int)$room['id'] ?>">Открыть</a><?php endif; ?>
+            <form action="/room/delete" method="POST" onsubmit="return confirm('Удалить комнату?')">
+                <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token()) ?>">
+                <input type="hidden" name="room_id" value="<?= (int)$room['id'] ?>">
+                <button class="base-btn secondary-btn">Удалить</button>
+            </form>
+        </article>
+    <?php endforeach; ?>
+</section>

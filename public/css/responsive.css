@@ -195,3 +195,22 @@ textarea.base-input{resize: vertical; min-height: 110px;}
 }
 .participant-list{flex-direction: column; align-items: stretch;}
 .participant-list .participant-row{width: 100%;}
+
+/* Управление общим плеером: команды отправляются явно, без эха событий HTMLVideoElement. */
+.room-player-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;}
+.room-player-controls #room-seek{flex:1;min-width:100px;}
+.room-player-controls label{display:flex;align-items:center;gap:5px;}
+.room-player-controls #room-volume{width:80px;}
+.video-block #room-video-status{position:static;width:auto;padding:0 12px 12px;}
+.video-block #enable-playback{margin:0 12px 12px;}
+#room-moderation li{margin:6px 0;}
+#room-moderation button,.participant-row select{margin:4px;}
+
+/* Общий плеер: зритель использует только локальные громкость и полноэкранный режим. */
+#watch-room[data-can-control-video="false"] #room-video{pointer-events:none;}
+#room-player:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#03070e;width:100%;height:100%;}
+#room-player:fullscreen #room-video{flex:1;min-height:0;height:0;width:100%;aspect-ratio:auto;object-fit:contain;}
+#room-player:fullscreen .room-player-controls{flex-shrink:0;}
+#room-player:-webkit-full-screen{display:flex;flex-direction:column;justify-content:center;background:#03070e;width:100%;height:100%;}
+#room-player:-webkit-full-screen #room-video{flex:1;min-height:0;height:0;width:100%;aspect-ratio:auto;object-fit:contain;}
+#room-player:-webkit-full-screen .room-player-controls{flex-shrink:0;}

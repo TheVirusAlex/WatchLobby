@@ -31,7 +31,7 @@ Class HomeController extends Controller{
             return;
         }
 
-        $this->view('rooms', ["Home" => ["Главная" => "Страница"], "title" => "комнаты"]);
+        $this->view('rooms', ["Home" => ["Главная" => "Страница"], "title" => "комнаты", "search" => $search, "rooms" => (new \App\Repository\RoomRepository())->getPublicRooms($search)]);
     }
 
     public function publicProfile() : void{

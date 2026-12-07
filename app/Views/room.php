@@ -1,65 +1,50 @@
 <?php
-    $demoRoom = empty($data['room']) && !isset($_GET['id']);
-    $roomId = $demoRoom ? 201 : (int)($data['room']['id'] ?? 0);
-    $participants = $demoRoom ? [
-        ['id' => 101, 'login' => 'VirusAlex', 'is_self' => true],
-        ['id' => 102, 'login' => 'Aleksandr']
-    ] : ($data['participants'] ?? []);
+    $room = $data['room'];
+    $roomId = (int)$room['id'];
 ?>
-<section class="page-block watch-room">
+<section class="page-block watch-room" id="watch-room" data-can-control-video="false" data-room-id="<?= $roomId ?>" data-csrf="<?= htmlspecialchars(\App\Utils\Csrf::token()) ?>">
     <div class="page-heading">
         <div>
             <a href="/rooms" class="back-text">← К комнатам</a>
-            <h1><?= htmlspecialchars((string)($data['room']['name'] ?? 'Комната просмотра')) ?></h1>
-            <p class="page-subtitle">Совместный просмотр<?= $demoRoom ? ' · Демо-комната' : '' ?></p>
+            <h1><?= htmlspecialchars($room['name']) ?></h1>
+            <p class="page-subtitle">Совместный просмотр</p>
         </div>
-        <?php if ($roomId > 0): ?>
-            <a class="base-btn secondary-btn report-btn" href="/report?room_id=<?= $roomId ?><?= $demoRoom ? '&amp;demo=1' : '' ?>">Пожаловаться на комнату</a>
+        <?php if($data['owner']): ?>
+            <div class="field-stack">
+                <label for="room-invite">Ссылка для друзей</label>
+                <input id="room-invite" class="base-input" readonly value="/room?id=<?= $roomId ?><?= $room['is_private'] ? '&amp;invite=' . htmlspecialchars($room['invite_token']) : '' ?>">
+                <button id="copy-room-invite" class="base-btn" type="button">Скопировать ссылку</button>
+            </div>
         <?php endif; ?>
     </div>
     <div class="watch-grid">
-        <div class="video-block">
-            <video controls playsinline preload="metadata" aria-label="Видеоплеер"></video>
-            <p>Видео не подключено</p>
+        <div class="video-block" id="room-player">
+            <video playsinline disablepictureinpicture disableremoteplayback tabindex="-1" preload="metadata" aria-label="Видеоплеер" id="room-video"></video>
+            <div class="room-player-controls">
+                <button type="button" class="base-btn" id="room-play" title="Управление доступно владельцу и модераторам" disabled>Воспроизвести</button>
+                <input type="range" id="room-seek" min="0" max="1" step="0.1" value="0" aria-label="Позиция видео" title="Управление доступно владельцу и модераторам" disabled>
+                <span id="room-time">00:00 / 00:00</span>
+                <label>Громкость <input type="range" id="room-volume" min="0" max="1" step="0.05" value="1"></label>
+                <button type="button" class="base-btn" id="room-fullscreen">На весь экран</button>
+            </div>
+            <p id="room-video-status" role="status">Ожидание подключения</p>
+            <button type="button" class="base-btn" id="enable-playback" hidden>Разрешить воспроизведение</button>
         </div>
         <section class="content-card chat-block" aria-labelledby="chat-title">
-            <div class="chat-heading">
-                <h2 id="chat-title">Чат комнаты</h2>
-                <small class="muted">Демо · локальные сообщения</small>
-            </div>
-            <div class="chat-messages" id="chat-messages" role="log" aria-label="Сообщения" tabindex="0">
-                <p class="muted chat-empty">Здесь появятся сообщения участников.</p>
-            </div>
-            <form class="chat-form" data-demo-chat>
-                <label class="sr-only" for="chat-input">Сообщение</label>
-                <input id="chat-input" name="message" class="base-input" placeholder="Написать сообщение…" required maxlength="500">
-                <button class="base-btn chat-send" type="submit" aria-label="Отправить сообщение">➤</button>
+            <div class="chat-heading"><h2 id="chat-title">Чат комнаты</h2><small id="socket-status" role="status">Подключение…</small></div>
+            <div class="chat-messages" id="chat-messages" role="log" tabindex="0"></div>
+            <form class="chat-form" id="room-chat">
+                <input id="chat-input" class="base-input" placeholder="Написать сообщение…" maxlength="500" required disabled>
+                <button class="base-btn chat-send" type="submit" disabled>➤</button>
             </form>
         </section>
         <div class="watch-details">
-            <div class="content-card sync-block">
-                <h2>Синхронизация</h2>
-                <p>Ожидание подключения к серверу комнаты</p>
-            </div>
-            <section class="content-card">
-                <h2>Участники</h2>
-                <?php if (!empty($participants)): ?>
-                    <ul class="participant-list">
-                        <?php foreach ($participants as $participant): ?>
-                            <?php $participantId = (int)($participant['user_id'] ?? $participant['id'] ?? 0); ?>
-                            <li class="participant-row">
-                                <img src="/images/icons/profile.svg" alt="">
-                                <span class="participant-name"><?= htmlspecialchars((string)($participant['login'] ?? 'Участник')) ?></span>
-                                <?php if ($participantId > 0 && empty($participant['is_self']) && (string)($participant['login'] ?? '') !== (string)\App\Utils\AuthHelper::login()): ?>
-                                    <a class="base-btn secondary-btn participant-report" href="/report?<?= htmlspecialchars(http_build_query(['target_type' => 'user', 'user_id' => $participantId, 'room_id' => $roomId] + ($demoRoom ? ['demo' => '1'] : []))) ?>" aria-label="Пожаловаться на <?= htmlspecialchars((string)($participant['login'] ?? 'участника')) ?>">Пожаловаться</a>
-                                <?php endif; ?>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                <?php else: ?>
-                    <p class="muted">Список участников пока пуст.</p>
-                <?php endif; ?>
+            <div class="content-card sync-block"><h2>Синхронизация</h2><p id="sync-status">Управление доступно владельцу и модераторам.</p></div>
+            <section class="content-card"><h2>Участники <span id="participant-count"></span></h2><ul class="participant-list" id="room-participants"></ul></section>
+            <section class="content-card" id="room-moderation" hidden>
+                <h2>Модерация</h2><h3>Ожидают входа</h3><ul id="room-pending"></ul><h3>Заблокированы</h3><ul id="room-banned"></ul>
             </section>
         </div>
     </div>
 </section>
+<script src="/js/room.js?v=2" defer></script>

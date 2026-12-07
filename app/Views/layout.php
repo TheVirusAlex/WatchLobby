@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="/css/style.css?v=6">
-    <link rel="stylesheet" href="/css/responsive.css?v=5">
+    <link rel="stylesheet" href="/css/responsive.css?v=6">
     <link rel="stylesheet" href="/css/interface.css?v=9">
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
