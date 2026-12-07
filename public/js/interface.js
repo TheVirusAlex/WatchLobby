@@ -1,5 +1,94 @@
 'use strict';
 
+const userSearchForm = document.getElementById('user-search-form');
+if(userSearchForm){
+    const userSearchInput = userSearchForm.querySelector('input[name="search"]');
+    const userSuggestions = document.getElementById('user-suggestions');
+    let suggestionTimer;
+    let suggestionRequest;
+
+    const closeSuggestions = () => {
+        userSuggestions.replaceChildren();
+        userSuggestions.hidden = true;
+        userSearchInput.setAttribute('aria-expanded', 'false');
+    };
+
+    const renderSuggestions = (users) => {
+        userSuggestions.replaceChildren();
+        users.forEach((user) => {
+            const option = document.createElement('a');
+            option.className = 'user-suggestion';
+            option.href = '/user?id=' + encodeURIComponent(user.id);
+            option.setAttribute('role', 'option');
+
+            const avatar = document.createElement('img');
+            avatar.src = user.avatar
+                ? '/uploads/avatars/' + encodeURIComponent(user.avatar)
+                : '/images/icons/profile.svg';
+            avatar.alt = '';
+            avatar.loading = 'lazy';
+
+            const login = document.createElement('span');
+            login.textContent = user.login;
+            option.append(avatar, login);
+            userSuggestions.append(option);
+        });
+
+        userSuggestions.hidden = users.length === 0;
+        userSearchInput.setAttribute('aria-expanded', String(users.length > 0));
+    };
+
+    const loadSuggestions = async (query) => {
+        suggestionRequest?.abort();
+        suggestionRequest = new AbortController();
+
+        try{
+            const url = '/user/suggestions?search=' + encodeURIComponent(query);
+            const response = await fetch(url, {signal: suggestionRequest.signal});
+            if(!response.ok) throw new Error('Suggestion request failed');
+            renderSuggestions(await response.json());
+        }catch(error){
+            if(error.name !== 'AbortError') closeSuggestions();
+        }
+    };
+
+    userSearchInput.addEventListener('input', () => {
+        clearTimeout(suggestionTimer);
+        suggestionRequest?.abort();
+
+        const value = userSearchInput.value.trim();
+        if(!value.startsWith('@') || value.slice(1).trim() === ''){
+            closeSuggestions();
+            return;
+        }
+
+        suggestionTimer = setTimeout(() => loadSuggestions(value.slice(1).trim()), 200);
+    });
+
+    userSearchInput.addEventListener('keydown', (event) => {
+        if(event.key === 'ArrowDown' && !userSuggestions.hidden){
+            event.preventDefault();
+            userSuggestions.querySelector('a')?.focus();
+        }else if(event.key === 'Escape'){
+            closeSuggestions();
+        }
+    });
+
+    userSuggestions.addEventListener('keydown', (event) => {
+        if(event.key === 'Escape'){
+            closeSuggestions();
+            userSearchInput.focus();
+        }else if(event.key === 'ArrowUp' && event.target === userSuggestions.querySelector('a')){
+            event.preventDefault();
+            userSearchInput.focus();
+        }
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+        if(!userSearchForm.contains(event.target)) closeSuggestions();
+    });
+}
+
 const menuBtn = document.querySelector('.menu-toggle');
 if(menuBtn){
     const menu = document.getElementById('header-navigation');

@@ -47,6 +47,8 @@
 
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/rooms', [HomeController::class, 'rooms']);
+    $router->get('/user/suggestions', [HomeController::class, 'userSuggestions']);
+    $router->get('/user', [HomeController::class, 'publicProfile']);
     $router->get('/about', [HomeController::class, 'about']);
 
     $router->get('/login', [AuthController::class, 'loginForm']);
