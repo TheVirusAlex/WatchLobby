@@ -48,6 +48,35 @@ class UserRepository{
 
     }
 
+    public function getPublicProfileById(int $id) : array|false{
+        $sql = "SELECT id, login, avatar, created_at
+                FROM users
+                WHERE id = ? AND is_deleted = 0 AND is_banned = 0
+                LIMIT 1";
+
+        return db::executeQuery($sql, [$id])->fetch();
+    }
+
+    public function searchPublicUsers(string $search, int $limit = 30, ?int $excludeUserId = null) : array{
+        $limit = max(1, min($limit, 30));
+        $escapedSearch = strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $where = "login LIKE ? ESCAPE '!' AND is_deleted = 0 AND is_banned = 0";
+        $params = ["%{$escapedSearch}%"];
+
+        if ($excludeUserId !== null) {
+            $where .= ' AND id <> ?';
+            $params[] = $excludeUserId;
+        }
+
+        $sql = "SELECT id, login, avatar
+                FROM users
+                WHERE {$where}
+                ORDER BY login
+                LIMIT {$limit}";
+
+        return db::executeQuery($sql, $params)->fetchAll();
+    }
+
     public function updateLastLogin(int $id){
         return db::updateRow("users", ["last_login"], [date('Y-m-d H:i:s')], "id", $id);
     }

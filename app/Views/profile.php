@@ -24,6 +24,9 @@
         <a href="/rooms">Открытые комнаты <span>→</span></a>
         <a href="/createroom">Создать комнату <span>→</span></a>
         <a href="/premium">Тарифы и подписка <span>→</span></a>
-        <a href="/logout">Выйти <span>→</span></a>
+        <form class="logout-form" method="POST" action="/logout">
+            <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+            <button class="logout-button" type="submit">Выйти <span aria-hidden="true">→</span></button>
+        </form>
     </nav>
 </div>

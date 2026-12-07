@@ -47,12 +47,14 @@
 
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/rooms', [HomeController::class, 'rooms']);
+    $router->get('/user/suggestions', [HomeController::class, 'userSuggestions']);
+    $router->get('/user', [HomeController::class, 'publicProfile']);
     $router->get('/about', [HomeController::class, 'about']);
 
     $router->get('/login', [AuthController::class, 'loginForm']);
     $router->get('/register', [AuthController::class, 'registerForm']);
 
-    $router->get('/logout', [AuthController::class, 'logout']);
+    $router->post('/logout', [AuthController::class, 'logout']);
 
     $router->post('/login', [AuthController::class, 'login']);
     $router->post('/register', [AuthController::class, 'register']);

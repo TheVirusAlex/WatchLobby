@@ -92,7 +92,8 @@ button.base-btn:not(:disabled):not([aria-disabled="true"]):active,
     transform: translateY(0);
 }
 
-.header-user-nav .header-profile-dropdown a{
+.header-user-nav .header-profile-dropdown a,
+.header-user-nav .header-profile-dropdown .logout-button{
     display: flex;
     align-items: center;
     min-height: 42px;
@@ -101,9 +102,51 @@ button.base-btn:not(:disabled):not([aria-disabled="true"]):active,
     white-space: normal;
 }
 
+.header-user-nav .header-profile-dropdown .logout-button{
+    box-sizing: border-box;
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 .header-user-nav .header-profile-dropdown a:hover,
+.header-user-nav .header-profile-dropdown .logout-button:hover,
 .header-profile-user[aria-expanded="true"]{
     background: var(--input-text-bg);
+}
+
+.header-profile-dropdown .logout-form{
+    margin: 0;
+    width: 100%;
+}
+
+.profile-links .logout-form{
+    margin: 0;
+    border-top: 1px solid var(--block-border-color);
+}
+
+.profile-links .logout-button{
+    box-sizing: border-box;
+    appearance: none;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.profile-links .logout-button:hover{
+    color: #a4a3ff;
 }
 
 .header-profile-user[aria-expanded="true"] .profile-menu-arrow{

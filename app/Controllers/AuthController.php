@@ -83,17 +83,17 @@ Class AuthController extends Controller{
         $email = $validateData["email"];
         $password_hash = $validateData["password_hash"];
 
-        if($this->userRepository->loginExists($login)){
-            $this->view("register", ["error" => $this->errorList["loginExists"]]);
-            exit;
-        }
-        
-        if($this->userRepository->emailExists($email)){
-            $this->view("register", ["error" => $this->errorList["emailExists"]]);
-            exit;
-        }
-
         try {
+
+            if($this->userRepository->loginExists($login)){
+                $this->view("register", ["error" => $this->errorList["loginExists"]]);
+                exit;
+            }
+
+            if($this->userRepository->emailExists($email)){
+                $this->view("register", ["error" => $this->errorList["emailExists"]]);
+                exit;
+            }
 
             $this->userRepository->create($login, $email, $password_hash);
 
@@ -110,14 +110,15 @@ Class AuthController extends Controller{
         
             $this->redirect('/profile');
 
-        }catch (\PDOException $e) {
+        }catch (\Throwable $e) {
 
-            if ($e->getCode() === '23000') {
+            if ($e instanceof \PDOException && $e->getCode() === '23000') {
                 $this->view('register', ['error' => $this->errorList["sqlError"]]);
-                exit;
+                return;
             }
 
-            throw $e;
+            error_log('Registration failed: ' . $e->getMessage());
+            $this->view('register', ['error' => 'Не удалось связаться с базой данных. Попробуйте позже.']);
         }
 
     }

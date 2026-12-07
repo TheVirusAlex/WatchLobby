@@ -108,6 +108,49 @@ h1{
         padding-right: 30px;
 }
 
+.user-suggestions{
+    position:absolute;
+    z-index:160;
+    top:calc(100% + 8px);
+    left:0;
+    right:0;
+    display:grid;
+    padding:4px;
+    max-height:min(320px, 60vh);
+    overflow-y:auto;
+    background:var(--block-bg-color);
+    border:1px solid var(--block-border-color);
+    border-radius:8px;
+    box-shadow:0 12px 30px rgba(0, 0, 0, .33);
+}
+.user-suggestion{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+    padding:8px;
+    border-radius:6px;
+    color:var(--base-font-color);
+    text-decoration:none;
+}
+.user-suggestion:hover,.user-suggestion:focus-visible{
+    background:var(--input-text-bg);
+    outline:none;
+}
+.user-suggestion img{
+    width:36px;
+    height:36px;
+    flex-shrink:0;
+    border-radius:50%;
+    object-fit:cover;
+}
+.user-suggestion span{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
 
 .base-input::placeholder{
     color: var(--input-text-placeholder);

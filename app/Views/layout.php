@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=5">
+    <link rel="stylesheet" href="/css/style.css?v=6">
     <link rel="stylesheet" href="/css/responsive.css?v=5">
-    <link rel="stylesheet" href="/css/interface.css?v=7">
+    <link rel="stylesheet" href="/css/interface.css?v=9">
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
 <body>
@@ -26,12 +26,13 @@
             </ul>
         </nav>
 
-        <form class="header-search-input" role="search" action="/rooms" method="GET">
+        <form class="header-search-input" id="user-search-form" role="search" action="/rooms" method="GET">
 
            <label for="search_input"><img class="header-search-loupe" src="/images/icons/loupe.svg" alt="Лупа"> </label>
 
 
-            <input class="base-input search-input" name="search" id="search_input" type="search" placeholder="Поиск комнат..." aria-label="Поиск комнат">
+            <input class="base-input search-input" name="search" id="search_input" type="search" placeholder="Комната или @пользователь" aria-label="Поиск комнат или пользователей" aria-autocomplete="list" aria-controls="user-suggestions" aria-expanded="false" autocomplete="off">
+            <div class="user-suggestions" id="user-suggestions" role="listbox" aria-label="Пользователи" hidden></div>
         </form>
 
         <div class="header-user-nav<?= \App\Utils\AuthHelper::check() ? ' logged' : '' ?>">
@@ -55,7 +56,10 @@
                 <?php endif; ?>
                 <a class="header-nav-item" href="/profile">Профиль</a>
                 <a class="header-nav-item" href="/editprofile">Настройки</a>
-                <a class="header-nav-item" href="/logout">Выйти</a>
+                <form class="logout-form" method="POST" action="/logout">
+                    <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                    <button class="header-nav-item logout-button" type="submit">Выйти</button>
+                </form>
             </nav>
 
             <?php else: ?>
@@ -77,6 +81,6 @@
         <nav aria-label="Дополнительная навигация"><a href="/about">О нас</a><a href="/tos">Условия использования</a><a href="/privacy">Конфиденциальность</a><a href="/premium">Премиум</a></nav>
         <small>© <?= date('Y') ?> WatchLobby · <a href="https://www.magnific.com/">Иллюстрация: Magnific</a></small>
     </footer>
-    <script src="/js/interface.js" defer></script>
+    <script src="/js/interface.js?v=3" defer></script>
 </body>
 </html>
