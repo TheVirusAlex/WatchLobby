@@ -18,7 +18,7 @@
 
         $file = $baseDir.str_replace('\\','/', substr($class, strlen($prefix))).'.php';
 
-        if(file_exists($file)) 
+        if(file_exists($file))
             require $file;
     });
 
@@ -34,7 +34,7 @@
     session_set_cookie_params([
         'lifetime' => 0,          // до закрытия браузера
         'path'     => '/',
-        'secure'   => false,       // только по HTTPS
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',       // только по HTTPS
         'httponly' => true,       // JS не прочитает cookie
         'samesite' => 'Strict',   // защита от CSRF
         ]);
@@ -43,7 +43,33 @@
     ini_set('session.use_only_cookies', '1'); // только cookie, не URL
     session_start();
 
+    // Existing sessions must also accept the current revision.
+    try {
+        if (isset($_SESSION['user']) && !in_array($uri, ['/tos', '/privacy', '/legal/accept', '/logout'], true)) {
+            if (!\App\Utils\AuthHelper::check()) {
+                http_response_code(403);
+                exit('Аккаунт недоступен.');
+            }
+            if (!\App\Utils\Legal::accepted('u:' . \App\Utils\AuthHelper::user()['id'])) {
+                if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+                    http_response_code(403);
+                    exit('Подтвердите актуальные юридические документы.');
+                }
+                $query = $uri === '/room' ? '?' . http_build_query(['room_id' => (int)($_GET['id'] ?? 0), 'invite' => is_string($_GET['invite'] ?? null) ? $_GET['invite'] : '']) : '';
+                header('Referrer-Policy: no-referrer');
+                header('Location: /legal/accept' . $query);
+                exit;
+            }
+        }
+    } catch (\Throwable $e) {
+        error_log((string)$e);
+        http_response_code(500);
+        exit('Не удалось проверить доступ к аккаунту.');
+    }
+
     $router = new Router();
+    $router->get('/legal/accept', [RoomController::class, 'legalForm']);
+    $router->post('/legal/accept', [RoomController::class, 'acceptLegal']);
 
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/rooms', [HomeController::class, 'rooms']);
@@ -59,6 +85,7 @@
     $router->post('/login', [AuthController::class, 'login']);
     $router->post('/register', [AuthController::class, 'register']);
 
+    $router->post('/profile/public', [UserController::class, 'publicProfileSettings']);
     $router->get('/profile', [UserController::class, 'profile']);
     $router->get('/editprofile', [UserController::class, 'editProfileForm']);
 
@@ -80,17 +107,23 @@
 
     $router->post('/createroom', [RoomController::class, 'saveRoom']);
     $router->get('/room', [RoomController::class, 'room']);
+    $router->post('/room/join', [RoomController::class, 'joinRoom']);
+    $router->post('/room/ticket', [RoomController::class, 'ticket']);
+    $router->post('/room/delete', [RoomController::class, 'deleteRoom']);
+    $router->post('/admin/rooms', [AdminController::class, 'moderateRoom']);
     $router->get('/report', [RoomController::class, 'reportForm']);
     $router->post('/report', [RoomController::class, 'sendReport']);
 
     $router->get('/admin/rooms', [AdminController::class, 'rooms']);
+    $router->post('/admin/reports', [AdminController::class, 'reviewReport']);
     $router->get('/admin/reports', [AdminController::class, 'reports']);
     $router->get('/admin/statistics', [AdminController::class, 'statistics']);
 
     $router->notFound([HomeController::class, 'notFound']);
 
-    $router->dispatch($_SERVER['REQUEST_METHOD'], $uri);
+    $router->serverError([HomeController::class, 'serverError']);
 
+    $router->dispatch($_SERVER['REQUEST_METHOD'], $uri);
 
 
 ?>

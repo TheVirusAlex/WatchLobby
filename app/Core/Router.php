@@ -2,14 +2,14 @@
 
 namespace App\Core;
 
-use App\Controllers\HomeController;
 
 class Router{
 
-    //Таблица маршрута
+    //Таблица маршрутов
 
     public array $routes = [];
     private $notFoundHandler = null;
+    private $serverErrorHandler = null;
 
 
     public function get(string $path, callable|array $handler): void{
@@ -22,6 +22,10 @@ class Router{
 
     public function notFound(callable|array $handler): void{
         $this->notFoundHandler = $handler;
+    }
+
+    public function serverError(callable|array $handler): void{
+        $this->serverErrorHandler = $handler;
     }
 
     private function invoke(callable|array $handler, array $params = []): void{
@@ -38,33 +42,55 @@ class Router{
 
     public function dispatch(string $method, string $uri): void{
 
-        if ($method === 'HEAD') 
-            $method = 'GET';
-        
-        $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        $uri = rtrim($uri, '/') ?: '/';
+        try{
 
-        foreach($this->routes[$method] ?? [] as $route => $handler){
+            if($method === 'HEAD')
+                $method = 'GET';
 
-            $pattern = '#^' . preg_replace('#\{(\w+)}#','(\d+)', $route) . '$#';
+            $uri = parse_url($uri, PHP_URL_PATH);
+            $uri = rtrim($uri, '/') ?: '/';
 
-            if(preg_match($pattern, $uri, $matches)){
-                array_shift($matches);
-                
-                $this->invoke($handler, $matches);
+            foreach($this->routes[$method] ?? [] as $route => $handler){
 
-                return;
+                $pattern = '#^' . preg_replace('#\{(\w+)}#', '(\d+)', $route) . '$#';
+
+                if(preg_match($pattern, $uri, $matches)){
+                    array_shift($matches);
+
+                    $this->invoke($handler, $matches);
+
+                    return;
+                }
             }
-        }
 
-        http_response_code(404);
-        if($this->notFoundHandler !== null){
-            $this->invoke($this->notFoundHandler);
-        }else{
-            echo "Страница не найдена!";
+            http_response_code(404);
+
+            if($this->notFoundHandler !== null){
+                $this->invoke($this->notFoundHandler);
+            }else{
+                echo "Страница не найдена!";
+            }
+
+        }catch (\Throwable $e){
+
+            error_log((string)$e);
+
+            http_response_code(500);
+
+            if($this->serverErrorHandler !== null){
+
+                try{
+                    $this->invoke($this->serverErrorHandler);
+                }catch (\Throwable $e){
+                    error_log((string)$e);
+                    echo "Внутренняя ошибка сервера!";
+                }
+
+            }else{
+                echo "Внутренняя ошибка сервера!";
+            }
+
         }
     }
 
 }
-
-?>

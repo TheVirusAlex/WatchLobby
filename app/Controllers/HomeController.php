@@ -7,7 +7,7 @@ use App\Core\Controller;
 use App\Repository\UserRepository;
 
 
-Class HomeController extends Controller{
+class HomeController extends Controller{
 
     private UserRepository $userRepository;
 
@@ -31,7 +31,7 @@ Class HomeController extends Controller{
             return;
         }
 
-        $this->view('rooms', ["Home" => ["Главная" => "Страница"], "title" => "комнаты"]);
+        $this->view('rooms', ["Home" => ["Главная" => "Страница"], "title" => "комнаты", "search" => $search, "rooms" => (new \App\Repository\RoomRepository())->getPublicRooms($search)]);
     }
 
     public function publicProfile() : void{
@@ -115,8 +115,9 @@ Class HomeController extends Controller{
         $this->view("404", []);
     }
 
+    public function serverError() :  void{
+        $this->view("500", ["title" => "Произошла ошибка"]);
+    }
 
 
 }
-
-?>

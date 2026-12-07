@@ -18,7 +18,7 @@ CONST LAYOUT_PATH = '/../Views/';
             ob_start();
             require $viewfile;
 
-            $content = ob_get_clean(); 
+            $content = ob_get_clean();
 
             $title = $data["title"] ?? self::DEFAULT_TITLE;
             $wrapper = $data["wrapperclass"] ?? self::DEFAULT_WRAPPER;
@@ -31,5 +31,3 @@ CONST LAYOUT_PATH = '/../Views/';
         }
     }
 }
-
-?>

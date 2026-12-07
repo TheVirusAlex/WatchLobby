@@ -12,8 +12,5 @@
             <p class="profile-user-login"><?= htmlspecialchars((string)$data['user']['login'], ENT_QUOTES, 'UTF-8') ?></p>
         </div>
     </div>
-
-    <nav class="profile-links" aria-label="Профиль пользователя">
-        <a href="/rooms">Вернуться к поиску <span>→</span></a>
-    </nav>
+    <a class="moderation-link" href="/report?target_type=user&amp;user_id=<?= (int)$data['user']['id'] ?>">Пожаловаться на пользователя</a>
 </section>

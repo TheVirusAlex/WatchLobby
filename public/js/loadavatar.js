@@ -28,8 +28,17 @@ input.addEventListener('change', async () => {
     avatarPreview.src = previewUrl;
 
     try {
+
+        const csrfToken = document.querySelector('input[name="_csrf_token"]');
+
+        if (!csrfToken || !csrfToken.value) {
+            throw new Error("CSRF-токен не найден");
+        }
+
         const formData = new FormData(form);
         formData.set('avatar', file);
+        formData.set('_csrf_token', csrfToken.value);
+
 
         const response = await fetch('/editprofile/upload', {
             method: 'POST',

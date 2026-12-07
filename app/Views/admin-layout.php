@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
-    <link rel="stylesheet" href="/css/admin.css">
-    <link rel="stylesheet" href="/css/interface.css?v=9">
+    <link rel="stylesheet" href="/css/admin.css?v=3">
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
 <body>
@@ -42,7 +41,7 @@
                     <button class="header-nav-item logout-button" type="submit">Выйти</button>
                 </form>
             </nav>
-            
+
         </div>
 
     </header>
@@ -52,19 +51,15 @@
         <nav class="admin-nav" aria-label="Разделы администрирования">
             <?php
                 $adminPath = rtrim(parse_url($_SERVER['REQUEST_URI'] ?? '/admin', PHP_URL_PATH), '/') ?: '/admin';
-                $adminMode = $_GET['demo'] ?? '';
-                $adminDemo = $adminMode === '1';
-                $adminQuery = in_array($adminMode, ['0', '1'], true) ? '?demo=' . $adminMode : '';
                 $adminSections = ['/admin' => 'Пользователи', '/admin/rooms' => 'Комнаты', '/admin/reports' => 'Жалобы', '/admin/statistics' => 'Статистика'];
             ?>
             <?php foreach ($adminSections as $path => $label): ?>
-                <a href="<?= $path . $adminQuery ?>" <?= $adminPath === $path ? 'aria-current="page"' : '' ?>><?= $label ?></a>
+                <a href="<?= $path ?>" <?= $adminPath === $path ? 'aria-current="page"' : '' ?>><?= $label ?></a>
             <?php endforeach; ?>
-            <a class="admin-demo-toggle" href="<?= htmlspecialchars(isset($adminSections[$adminPath]) ? $adminPath : '/admin') . ($adminDemo ? '?demo=0' : '?demo=1') ?>"><?= $adminDemo ? 'Реальные данные' : 'Демо-режим' ?></a>
         </nav>
         <?= $content?>
         </div>
     </main>
-    <script src="/js/interface.js" defer></script>
+    <script src="/js/interface.js?v=4" defer></script>
 </body>
 </html>

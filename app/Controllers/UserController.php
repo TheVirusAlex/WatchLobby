@@ -14,14 +14,23 @@ class UserController extends Controller{
 
     private UserRepository $userRepository;
 
-    CONST AVATARS_PATH = __DIR__ . '/../../public/uploads/avatars';
-    CONST AVATARS_TEMP_PATH = self::AVATARS_PATH . "/temp";
-    CONST AVATAR_SIZE = 200;
+    const AVATARS_PATH = __DIR__ . '/../../public/uploads/avatars';
+    const AVATARS_TEMP_PATH = self::AVATARS_PATH . "/temp";
+    const AVATAR_SIZE = 200;
 
     public function __construct(){
 
         $this->userRepository = new UserRepository();
-     
+
+    }
+
+    public function publicProfileSettings(): void
+    {
+        if (!AuthHelper::check() || !Csrf::verifyRequest()) { http_response_code(403); exit('Доступ запрещён.'); }
+        $enabled = ($_POST['public_profile'] ?? '') === '1';
+        if ($enabled && empty(\App\Utils\VideoSource::config()['public_profiles'])) { http_response_code(403); exit('Публичные профили пока отключены.'); }
+        \App\Core\Database::executeQuery('UPDATE users SET public_profile = ?, public_profile_updated_at = UTC_TIMESTAMP() WHERE id = ?', [(int)$enabled, (int)AuthHelper::user()['id']]);
+        $this->redirect('/profile');
     }
 
     public function profile() : void{
@@ -30,8 +39,8 @@ class UserController extends Controller{
             $this->redirect("/login");
             exit();
         }
-        
-        $this->view('profile', ["title" => "Профиль"]);
+
+        $this->view('profile', ["title" => "Профиль", "rooms" => (new \App\Repository\RoomRepository())->getOwnedRooms((int)AuthHelper::user()["id"]), "public_profile" => (bool)($this->userRepository->getUserById((int)AuthHelper::user()["id"])[0]["public_profile"] ?? false)]);
 
 
     }
@@ -41,7 +50,7 @@ class UserController extends Controller{
             $this->redirect("/login");
             exit();
         }
-        
+
         $this->view('editprofile', ["title" => "Редактирование профиля"]);
     }
 
@@ -110,7 +119,7 @@ class UserController extends Controller{
     private function canSaveLogin(string $login, array $userData): array{
 
         if(mb_strtolower($login, 'UTF-8') !== mb_strtolower($userData['login'], 'UTF-8')){
-            
+
             $validate = Validator::validateLogin($login);
 
             if(isset($validate["error"]))
@@ -118,7 +127,7 @@ class UserController extends Controller{
 
             if($this->userRepository->loginExists($login))
                 return ["error" => "Логин занят!"];
-        
+
             return ["OK" => "valide"];
 
         }
@@ -127,9 +136,9 @@ class UserController extends Controller{
             return ["OK" => "valide"];
 
         return ["OK" => "nochange"];
-        
+
     }
- 
+
     private function canSavePassword(string $password, string $passwordConfirm, array $userData) : array{
 
         if($password !== ''){
@@ -168,15 +177,15 @@ class UserController extends Controller{
 
             if(!rename($tempPath, $finalPath))
                 return ["error" => "При попытке сохранить фото произошла ошибка"];
-    
-            
+
+
             return ["OK" => "valide"];
         }
 
         return ["OK" => "nochange"];
     }
 
-    private function avatarEndUpdate(bool $success, string $token, $userData) : void{
+    private function avatarEndUpdate(bool $success, string $token, array $userData) : void{
         if($success){
 
             if($token !== ''){
@@ -193,9 +202,9 @@ class UserController extends Controller{
             }
         }else{
             //Удаляем загруженный аватар в случае сбоя при обновлении профиля
-            if($token !== '' && is_file(self::AVATARS_PATH . '/' . $token)) 
+            if($token !== '' && is_file(self::AVATARS_PATH . '/' . $token))
                 @unlink(self::AVATARS_PATH . '/' . $token);
-            
+
         }
     }
 
@@ -282,8 +291,4 @@ class UserController extends Controller{
     }
 
 
-
-
 }
-
-?>

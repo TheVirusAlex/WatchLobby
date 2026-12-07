@@ -21,7 +21,7 @@ class AuthHelper {
         self::updateSession();
         return isset($_SESSION['user']);
     }
-    
+
     public static function user(): ?array {
         self::updateSession();
         return $_SESSION['user'] ?? null;
@@ -31,12 +31,12 @@ class AuthHelper {
         self::updateSession();
         return htmlspecialchars($_SESSION['user']['avatar'] ?? '');
     }
-    
+
     public static function isAdmin(): bool {
         self::updateSession();
         return ($_SESSION['user']['role'] ?? null) === 'admin';
     }
-    
+
     public static function login(): string {
         self::updateSession();
         return htmlspecialchars($_SESSION['user']['login'] ?? '');
@@ -48,7 +48,7 @@ class AuthHelper {
         if (!isset($_SESSION['user']))
             return;
 
-        if(self::$loaded)               
+        if(self::$loaded)
             return;
 
         self::$loaded = true;
@@ -69,4 +69,3 @@ class AuthHelper {
         $_SESSION['user']['role'] = $userData[0]["role"];
     }
 }
-?>

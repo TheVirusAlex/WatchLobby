@@ -26,8 +26,10 @@
             <label class="auth-form-label" for="password-input">Пароль: </label>
             <input id="password-input" class="base-input password" type="password" placeholder="Пароль" name="password" autocomplete="new-password" required/>
         </div>
+        <?php require __DIR__ . '/legal-fields.php'; ?>
         <button class="base-btn passw" type="submit">Зарегистрироваться</button>
 
+        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
     </form>
 
     <div class="auth-form-caption">

@@ -14,23 +14,15 @@ class Database{
         try{
             if(self::$db === null){
                 $config = require __DIR__ . '/../../config/db.php';
-                $host = $config['host'];
-                $port = $config['port'] ?? null;
+                $port = $config['port'] ?? 3306;
 
-                if ($port === null && preg_match('/^([^:]+):(\d+)$/', $host, $matches)) {
-                    $host = $matches[1];
-                    $port = (int)$matches[2];
-                }
+                $dsn = "mysql:host={$config['host']};port={$port};dbname={$config['dbname']};charset={$config['charset']}";
 
-                $dsn = "mysql:host={$host};";
-                if ($port !== null) {
-                    $dsn .= "port={$port};";
-                }
-                $dsn .= "dbname={$config['dbname']};charset={$config['charset']}";
-                self::$db = new PDO($dsn, $config["user"], $config["password"],[
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 5,
+                self::$db = new PDO($dsn, $config['user'], $config['password'], [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_TIMEOUT => 5,
+                    PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
                 ]);
             }
         }catch (\Throwable $e){
@@ -45,13 +37,14 @@ class Database{
 
        /*
 
-    $whitelist нужен чтобы проверять действительно ли передается существующая таблица или столбец. 
+    $whitelist нужен чтобы проверять действительно ли передается существующая таблица или столбец.
 
-    */ 
+    */
 
     private static $whitelist = [
-        "users" => ["id", "login", "email", "password_hash", "role", "avatar", "is_banned", "is_deleted", "last_login", "created_at", "updated_at"],
-    
+        "users" => ["id", "login", "email", "password_hash", "role", "avatar", "is_banned", "is_deleted", "last_login", "created_at", "updated_at", "premium", "premium_date"],
+        "rooms" => ["id", "owner_id", "name", "description", "cover", "video_url", "video_provider", "video_position", "is_playing", "video_updated_at", "is_private", "requires_approval", "password_hash", "allow_guests", "max_participants", "premium_required", "is_banned", "ban_reason", "invite_token", "is_deleted", "created_at", "updated_at"],
+
     ];
 
 
@@ -69,7 +62,7 @@ class Database{
         $stmt = self::pdo()->prepare($sql);
 
         $params = array_combine($placeholders, $values);
-        
+
         return $stmt->execute($params);
     }
 
@@ -92,7 +85,7 @@ class Database{
         return $stmt->execute($params);
     }
 
- 
+
     public static function selectRow(string $table, string $keyColumn, mixed $keyValue): array|false {
 
         self::logging($table, "select");
@@ -108,7 +101,6 @@ class Database{
     }
 
 
-
     /*
     example: selectWhere("tablename", $conditions)
     $conditions = ["login" => "Sasha", "email" => "email@mail.ru"];
@@ -116,7 +108,7 @@ class Database{
     */
 
     public static function selectWhere(string $table, array $conditions): array|false {
-   
+
         self::logging($table, "selectWhere");
 
         if(!self::validateTable($table, array_keys($conditions))) {
@@ -150,7 +142,7 @@ class Database{
 
         if(!self::validateTable($table, []))
             return false;
-        
+
         $sql = "SELECT * FROM $table";
         $stmt = self::pdo()->query($sql);
 
@@ -162,12 +154,12 @@ class Database{
         if (!self::validateTable($table, [$column])) {
             return false;
         }
-        
+
         $sql = "SELECT 1 FROM $table WHERE $column = :value LIMIT 1";
-        
+
         $stmt = self::pdo()->prepare($sql);
         $stmt->execute([':value' => $value]);
-        
+
         return (bool)$stmt->fetchColumn();
     }
 
@@ -177,7 +169,7 @@ class Database{
         if (!self::validateTable($table, [$idColumn, $column])) {
             return null;
         }
-        
+
         $sql = "SELECT $column FROM $table WHERE $idColumn = :id LIMIT 1";
 
         $stmt = self::pdo()->prepare($sql);
@@ -192,7 +184,7 @@ class Database{
 
     public static function deleteRow(string $table, string $keyColumn, mixed $keyValue): bool {
 
-        
+
         self::logging($table, "delete");
 
         if(!self::validateTable($table, [$keyColumn]))
@@ -208,7 +200,7 @@ class Database{
     //Принимает любой SQL запрос
     //При использовании метода не допускать пользовательский ввод в $sql
     public static function executeQuery(string $sql, array $params = []){
-             
+
         self::logging("executeQuery", $sql);
 
         $stmt = self::pdo()->prepare($sql);
@@ -218,6 +210,14 @@ class Database{
         return $stmt;
     }
 
+
+    public static function lastInsertId(): int{
+        return (int)self::pdo()->lastInsertId();
+    }
+
+    public static function resetConnection(): void{
+        self::$db = null;
+    }
 
     public static function beginTransaction(): void {
         self::pdo()->beginTransaction();
@@ -232,7 +232,6 @@ class Database{
             self::pdo()->rollBack();
         }
     }
-
 
 
     //Ну типа проверяем что передается таблица а не какой нибудь рандом текст
@@ -261,6 +260,8 @@ class Database{
 
     private static function logging(string $table, string $type){
 
+          if (getenv('WL_DB_DEBUG') !== '1') return;
+
           if(!is_dir(__DIR__ . "/../../logs"))
             mkdir(__DIR__ . "/../../logs");
 
@@ -273,6 +274,3 @@ class Database{
     }
 
 }
-
-
-?>

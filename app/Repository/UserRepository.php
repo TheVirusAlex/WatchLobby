@@ -8,7 +8,6 @@ use App\Core\Database as db;
 class UserRepository{
 
 
-
     public function userExists(int $id) : bool{
 
         return db::exists("users", "id", $id);
@@ -49,18 +48,20 @@ class UserRepository{
     }
 
     public function getPublicProfileById(int $id) : array|false{
+        if (empty(\App\Utils\VideoSource::config()['public_profiles'])) return false;
         $sql = "SELECT id, login, avatar, created_at
                 FROM users
-                WHERE id = ? AND is_deleted = 0 AND is_banned = 0
+                WHERE id = ? AND is_deleted = 0 AND is_banned = 0 AND public_profile = 1
                 LIMIT 1";
 
         return db::executeQuery($sql, [$id])->fetch();
     }
 
     public function searchPublicUsers(string $search, int $limit = 30, ?int $excludeUserId = null) : array{
+        if (empty(\App\Utils\VideoSource::config()['public_profiles'])) return [];
         $limit = max(1, min($limit, 30));
         $escapedSearch = strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']);
-        $where = "login LIKE ? ESCAPE '!' AND is_deleted = 0 AND is_banned = 0";
+        $where = "login LIKE ? ESCAPE '!' AND is_deleted = 0 AND is_banned = 0 AND public_profile = 1";
         $params = ["%{$escapedSearch}%"];
 
         if ($excludeUserId !== null) {
@@ -122,37 +123,33 @@ class UserRepository{
     }
 
 
-
-
     /*
-      Сложный sql запрос, поэтому отправляется через метод executeQuery 
+      Сложный sql запрос, поэтому отправляется через метод executeQuery
 
       Метод для поиска пользователей по таблице, по параметрам
     */
 
     public function getUsersFiltered(string $search, string $filter, int $limit, int $offset): array{
-        
+
         [$where, $params] = $this->buildUserWhere($search, $filter);
-        
+
         $sql = "SELECT id, login, email, role, avatar, is_banned, is_deleted, created_at
                 FROM users
                 {$where}
                 ORDER BY id DESC
                 LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
-        
+
         return db::executeQuery($sql, $params)->fetchAll();
     }
 
 
-
     public function countUsersFiltered(string $search, string $filter): int{
         [$where, $params] = $this->buildUserWhere($search, $filter);
-        
+
         $sql = "SELECT COUNT(*) FROM users {$where}";
 
         return (int)db::executeQuery($sql, $params)->fetchColumn();
     }
-
 
 
     /**
@@ -161,27 +158,27 @@ class UserRepository{
     private function buildUserWhere(string $search, string $filter): array{
         $conditions = [];
         $params = [];
-        
+
         switch ($filter) {
             case 'admins':
                 $conditions[] = "role = 'admin'";
                 $conditions[] = "is_deleted = 0";
                 break;
-            
+
             case 'banned':
                 $conditions[] = "is_banned = 1";
                 $conditions[] = "is_deleted = 0";
                 break;
-            
+
             case 'deleted':
                 $conditions[] = "is_deleted = 1";
                 break;
-            
+
             case 'all':
             default:
                 $conditions[] = "is_deleted = 0";
         }
-        
+
         // Поиск
         if ($search !== '') {
             $conditions[] = ctype_digit($search)
@@ -193,17 +190,11 @@ class UserRepository{
                 $params[] = (int)$search;
             }
         }
-        
+
         $where = "WHERE " . implode(" AND ", $conditions);
-        
+
         return [$where, $params];
     }
 
-    
 
-    
 }
-
-
-
-?>

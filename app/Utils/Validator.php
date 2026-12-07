@@ -8,7 +8,7 @@ namespace App\Utils;
 class Validator{
 
 
-    CONST MIN_PASSWORD_LENGTH = 8;
+    const MIN_PASSWORD_LENGTH = 8;
 
     private static array $errorList = [
         "emptyLogin" => "Поле логин не должно быть пустым!",
@@ -27,21 +27,21 @@ class Validator{
     ];
 
     public static function validateRegistration() : array{
-        
+
 
         $login = trim($_POST["login"] ?? '');
         $email = trim($_POST["email"] ?? '');
         $password = $_POST["password"] ?? '';
-        
+
         $validate = [self::validateLogin($login), self::validateEmail($email), self::validatePassword($password)];
 
         foreach($validate as $valideresult)
             if(isset($valideresult["error"])) return $valideresult;
-  
+
         $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
          return compact('login', 'email', 'password_hash');
-         
+
     }
 
     //Просто валидация, не проверяет на занятость
@@ -94,6 +94,3 @@ class Validator{
         return ["OK" => true];
     }
 }
-
-
-?>
