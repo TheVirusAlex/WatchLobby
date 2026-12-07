@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="/css/admin.css">
-    <link rel="stylesheet" href="/css/interface.css">
+    <link rel="stylesheet" href="/css/interface.css?v=9">
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
 <body>
@@ -37,7 +37,10 @@
             <nav class="header-profile-dropdown" id="profile-dropdown" aria-label="Меню профиля">
                 <a class="header-nav-item" href="/profile">Профиль</a>
                 <a class="header-nav-item" href="/editprofile">Настройки</a>
-                <a class="header-nav-item" href="/logout">Выйти</a>
+                <form class="logout-form" method="POST" action="/logout">
+                    <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                    <button class="header-nav-item logout-button" type="submit">Выйти</button>
+                </form>
             </nav>
             
         </div>

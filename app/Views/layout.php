@@ -6,7 +6,7 @@
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="/css/style.css?v=5">
     <link rel="stylesheet" href="/css/responsive.css?v=5">
-    <link rel="stylesheet" href="/css/interface.css?v=7">
+    <link rel="stylesheet" href="/css/interface.css?v=9">
     <link rel="icon" href="/images/logo.svg" type="image/x-icon">
 </head>
 <body>
@@ -55,7 +55,10 @@
                 <?php endif; ?>
                 <a class="header-nav-item" href="/profile">Профиль</a>
                 <a class="header-nav-item" href="/editprofile">Настройки</a>
-                <a class="header-nav-item" href="/logout">Выйти</a>
+                <form class="logout-form" method="POST" action="/logout">
+                    <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
+                    <button class="header-nav-item logout-button" type="submit">Выйти</button>
+                </form>
             </nav>
 
             <?php else: ?>

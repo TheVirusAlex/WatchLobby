@@ -2,7 +2,8 @@
 
 
 return [
-    "host" => "localhost:port",
+    "host" => "localhost",
+    "port" => 3306,
     "dbname" => "WatchLobby",
     "user" => "exampleuser",
     "password" => "examplepassword",
