@@ -64,8 +64,12 @@ WatchLobby предназначен для совместного просмот
 *Coming soon.*
 
 ## Быстрый старт
-
-*Coming soon.*
+Используйте автоматический установщик, и следуйте инструкциям, чтобы быстро запустить приложение.
+```bash
+git clone https://github.com/TheVirusAlex/WatchLobby.git
+cd WatchLobby
+sudo bash Builder.sh
+```
 
 ## Инструкция по развёртыванию
 
