@@ -1,11 +1,16 @@
 {
     "name": "watchlobby/watchlobby",
+    "license": "proprietary",
     "require": {
         "php": ">=8.1",
         "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-ctype": "*",
         "ext-gd": "*",
         "ext-fileinfo": "*",
-        "workerman/workerman": "^5.0"
+        "workerman/workerman": "^5.0",
+        "phpmailer/phpmailer": "^7.5"
     },
     "autoload": {"psr-4": {"App\\": "app/"}}
 }

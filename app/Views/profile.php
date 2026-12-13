@@ -8,7 +8,7 @@
         <h1 class="profile-block-title" id="profile-title">Профиль</h1>
 
         <div class="profile-user-info">
-            <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
+            <?php if(\App\Utils\AuthHelper::avatar() !== ''): ?>
                 <img class="profile-user-avatar" src="/uploads/avatars/<?= htmlspecialchars(\App\Utils\AuthHelper::avatar(), ENT_QUOTES, 'UTF-8') ?>" alt="Аватар профиля">
             <?php else: ?>
                 <img class="profile-user-avatar" src="/images/icons/profile.svg" alt="Аватар профиля">
@@ -19,44 +19,34 @@
 
         <a class="base-btn edit-profile" href="/editprofile">Редактировать</a>
 
-        <?php if (!empty(\App\Utils\VideoSource::config()['public_profiles']) || !empty($data['public_profile'])): ?>
-            <form method="POST" action="/profile/public" class="field-stack">
-                <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token()) ?>">
-                <label><input type="checkbox" name="public_profile" value="1" <?= !empty($data['public_profile']) ? 'checked' : '' ?>> Показывать логин, аватар, ID и дату регистрации в публичном профиле и поиске.</label>
-                <button class="base-btn">Сохранить публичность</button>
-            </form>
-        <?php endif; ?>
         <nav class="profile-links" aria-label="Управление аккаунтом">
             <a href="/rooms">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="13" rx="2"/>
-                    <path d="m10 8 5 2.5-5 2.5z M8 21h8 M12 17v4"/>
-                </svg>
+                <span class="wl-icon" style="--wl-icon:url(/images/icons/rooms.svg)" aria-hidden="true"></span>
                 <span>Открытые комнаты</span>
             </a>
 
             <a href="/createroom">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 8v8 M8 12h8"/>
-                </svg>
+                <span class="wl-icon" style="--wl-icon:url(/images/icons/create-room.svg)" aria-hidden="true"></span>
                 <span>Создать комнату</span>
             </a>
 
             <a href="/premium">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m3 7 5 4 4-6 4 6 5-4-2 12H5L3 7z M6 22h12"/>
-                </svg>
+                <span class="wl-icon" style="--wl-icon:url(/images/icons/premium.svg)" aria-hidden="true"></span>
                 <span>Тарифы и подписка</span>
             </a>
+
+            <?php if(!empty(\App\Utils\VideoSource::config()['public_profiles']) || !empty($data['public_profile'])): ?>
+                <button type="button" class="profile-menu-button" data-open-dialog="profile-privacy-dialog">
+                    <span class="wl-icon" style="--wl-icon:url(/images/icons/privacy-shield.svg)" aria-hidden="true"></span>
+                    <span>Конфиденциальность</span>
+                </button>
+            <?php endif; ?>
 
             <form class="logout-form" method="POST" action="/logout">
                 <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
 
                 <button class="logout-button" type="submit">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5 M9 12h12 M17 8l4 4-4 4"/>
-                    </svg>
+                    <span class="wl-icon" style="--wl-icon:url(/images/icons/logout.svg)" aria-hidden="true"></span>
                     <span>Выйти</span>
                 </button>
             </form>
@@ -69,19 +59,16 @@
             <a class="base-btn profile-create-room" href="/createroom">+ Создать комнату</a>
         </div>
 
-        <?php if (empty($rooms)): ?>
+        <?php if(empty($rooms)): ?>
             <div class="empty-block profile-rooms-empty">
-                <svg class="profile-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="16" rx="3"/>
-                    <path d="m10 9 5 3-5 3z"/>
-                </svg>
+                <span class="wl-icon profile-empty-icon" style="--wl-icon:url(/images/icons/empty-rooms.svg)" aria-hidden="true"></span>
                 <h3>У вас пока нет комнат</h3>
                 <p class="muted">Создайте комнату и пригласите друзей на совместный просмотр.</p>
                 <a class="base-btn action-btn" href="/createroom">Создать первую комнату</a>
             </div>
         <?php else: ?>
             <div class="profile-rooms-grid">
-                <?php foreach ($rooms as $room): ?>
+                <?php foreach($rooms as $room): ?>
                     <?php
                         $roomId = (int)$room['id'];
                         $banned = !empty($room['is_banned']);
@@ -110,13 +97,10 @@
 
                     <article class="content-card profile-room-card">
                         <div class="profile-room-cover">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 9 2 5l17-4 1 4-17 4 M7 4l3 3 M13 2.5l3 3"/>
-                                <path d="m10 12 5 3-5 3z"/>
-                            </svg>
+                            <span class="wl-icon" style="--wl-icon:url(/images/icons/room-cover.svg)" aria-hidden="true"></span>
 
-                            <?php if ($coverUrl !== ''): ?>
-                                <img src="<?= htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async" onerror="this.hidden = true">
+                            <?php if($coverUrl !== ''): ?>
+                                <img src="<?= htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async" data-hide-broken>
                             <?php endif; ?>
                         </div>
 
@@ -126,18 +110,16 @@
                         </div>
 
                         <div class="room-card-actions profile-room-actions">
-                            <?php if ($available): ?>
+                            <?php if($available): ?>
                                 <a class="base-btn" href="/room?id=<?= $roomId ?>">Открыть</a>
                             <?php endif; ?>
 
-                            <form action="/room/delete" method="POST" onsubmit="return confirm('Удалить комнату?')">
+                            <form action="/room/delete" method="POST" data-confirm-action="Удалить комнату?">
                                 <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="room_id" value="<?= $roomId ?>">
 
                                 <button class="base-btn secondary-btn profile-room-delete" type="submit" title="Удалить комнату" aria-label="Удалить комнату: <?= htmlspecialchars((string)$room['name'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M3 6h18 M9 6V3h6v3 M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14 M10 10v7 M14 10v7"/>
-                                    </svg>
+                                    <span class="wl-icon" style="--wl-icon:url(/images/icons/delete-room.svg)" aria-hidden="true"></span>
                                 </button>
                             </form>
                         </div>
@@ -147,3 +129,27 @@
         <?php endif; ?>
     </section>
 </div>
+
+<?php if(!empty(\App\Utils\VideoSource::config()['public_profiles']) || !empty($data['public_profile'])): ?>
+    <dialog class="wl-dialog" id="profile-privacy-dialog" aria-labelledby="profile-privacy-title">
+        <div class="dialog-heading">
+            <h2 id="profile-privacy-title">Конфиденциальность</h2>
+            <button type="button" class="dialog-close" data-dialog-close aria-label="Закрыть">×</button>
+        </div>
+        <form method="POST" action="/profile/public" class="field-stack">
+            <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token()) ?>">
+            <label class="privacy-setting">
+                <span class="privacy-setting-copy">Публичный профиль
+                    <small>Показывать логин, аватар, ID и дату регистрации в публичном профиле и поиске.</small>
+                </span>
+                <input class="sr-only" type="checkbox" name="public_profile" value="1" <?= !empty($data['public_profile']) ? 'checked' : '' ?>>
+                <span class="room-switch" aria-hidden="true"></span>
+            </label>
+            <p class="muted">Вы можете изменить настройку в любой момент.</p>
+            <div class="dialog-actions">
+                <button type="button" class="base-btn secondary-btn" data-dialog-close>Отмена</button>
+                <button class="base-btn" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+<?php endif; ?>

@@ -1,5 +1,16 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
 RewriteEngine On
+
+RewriteRule "(^|/)\.(?!well-known/)" - [F,END]
+RewriteRule "\.(?:bak|old|orig|sql|zip|log|ini|phar|phtml|swp)$" - [F,NC,END]
+RewriteRule "^uploads/(?!((avatars|room-covers)/(temp/)?[a-f0-9]{32}\.(png|webp))$)" - [F,END]
+RewriteRule "^(?!index\.php$).*\.php(?:/|$)" - [F,NC,END]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [QSA,L]
+RewriteRule ^ index.php [QSA,END]
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
