@@ -24,5 +24,4 @@ class MessageRepository{
     public function delete(int $roomId, int $id): void{
         db::executeQuery('UPDATE messages SET is_deleted = 1 WHERE room_id = ? AND id = ?', [$roomId, $id]);
     }
-
 }

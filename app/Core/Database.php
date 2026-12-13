@@ -8,6 +8,7 @@ use RuntimeException;
 class Database{
 
     private static ?PDO $db = null;
+    private static array $afterCommit = [];
 
     private static function pdo(): PDO{
 
@@ -21,11 +22,12 @@ class Database{
                 self::$db = new PDO($dsn, $config['user'], $config['password'], [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false,
                     PDO::ATTR_TIMEOUT => 5,
                     PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
                 ]);
             }
-        }catch (\Throwable $e){
+        }catch(\Throwable $e){
 
             throw new \RuntimeException('Ошибка подключения к базе данных', 0, $e);
 
@@ -34,21 +36,51 @@ class Database{
         return self::$db;
     }
 
-
-       /*
-
-    $whitelist нужен чтобы проверять действительно ли передается существующая таблица или столбец.
-
-    */
-
+    // Имена таблиц и полей нельзя передавать через параметры PDO.
     private static $whitelist = [
-        "users" => ["id", "login", "email", "password_hash", "role", "avatar", "is_banned", "is_deleted", "last_login", "created_at", "updated_at", "premium", "premium_date"],
-        "rooms" => ["id", "owner_id", "name", "description", "cover", "video_url", "video_provider", "video_position", "is_playing", "video_updated_at", "is_private", "requires_approval", "password_hash", "allow_guests", "max_participants", "premium_required", "is_banned", "ban_reason", "invite_token", "is_deleted", "created_at", "updated_at"],
+        "users" => [
+            "id",
+            "login",
+            "email",
+            "password_hash",
+            "role",
+            "avatar",
+            "is_banned",
+            "is_deleted",
+            "last_login",
+            "created_at",
+            "updated_at",
+            "premium",
+            "premium_date"
+        ],
+        "rooms" => [
+            "id",
+            "owner_id",
+            "name",
+            "description",
+            "cover",
+            "video_url",
+            "video_provider",
+            "video_position",
+            "is_playing",
+            "video_updated_at",
+            "is_private",
+            "requires_approval",
+            "password_hash",
+            "allow_guests",
+            "max_participants",
+            "premium_required",
+            "is_banned",
+            "ban_reason",
+            "invite_token",
+            "is_deleted",
+            "created_at",
+            "updated_at"
+        ],
 
     ];
 
-
-    public static function insertRow(string $table, array $columns, array $values): bool {
+    public static function insertRow(string $table, array $columns, array $values): bool{
 
         self::logging($table, "insert");
 
@@ -66,8 +98,7 @@ class Database{
         return $stmt->execute($params);
     }
 
-
-    public static function updateRow(string $table, array $columns, array $values, string $whereColumn, mixed $whereValue): bool {
+    public static function updateRow(string $table, array $columns, array $values, string $whereColumn, mixed $whereValue): bool{
 
         self::logging($table, "update");
 
@@ -85,8 +116,7 @@ class Database{
         return $stmt->execute($params);
     }
 
-
-    public static function selectRow(string $table, string $keyColumn, mixed $keyValue): array|false {
+    public static function selectRow(string $table, string $keyColumn, mixed $keyValue): array|false{
 
         self::logging($table, "select");
 
@@ -100,23 +130,16 @@ class Database{
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-
-    /*
-    example: selectWhere("tablename", $conditions)
-    $conditions = ["login" => "Sasha", "email" => "email@mail.ru"];
-    Поиск по двум и более столбцам.(Найти Сашу с email@mail.ru)
-    */
-
-    public static function selectWhere(string $table, array $conditions): array|false {
+    public static function selectWhere(string $table, array $conditions): array|false{
 
         self::logging($table, "selectWhere");
 
-        if(!self::validateTable($table, array_keys($conditions))) {
+        if(!self::validateTable($table, array_keys($conditions))){
             return false;
         }
 
         $whereParts = [];
-        foreach ($conditions as $col => $val) {
+        foreach($conditions as $col => $val){
             $whereParts[] = "$col = :$col";
         }
 
@@ -124,7 +147,7 @@ class Database{
         $stmt = self::pdo()->prepare($sql);
 
         $params = [];
-        foreach ($conditions as $col => $val) {
+        foreach($conditions as $col => $val){
             $params[":$col"] = $val;
         }
 
@@ -134,11 +157,9 @@ class Database{
 
     }
 
-
-    public static function selectAll(string $table) : array|false{
+    public static function selectAll(string $table): array|false{
 
         self::logging($table, "selectAll");
-
 
         if(!self::validateTable($table, []))
             return false;
@@ -149,9 +170,9 @@ class Database{
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    public static function exists(string $table, string $column, mixed $value): bool {
+    public static function exists(string $table, string $column, mixed $value): bool{
 
-        if (!self::validateTable($table, [$column])) {
+        if(!self::validateTable($table, [$column])){
             return false;
         }
 
@@ -163,10 +184,9 @@ class Database{
         return (bool)$stmt->fetchColumn();
     }
 
+    public static function getColumn(string $table, string $idColumn, mixed $idValue, string $column): mixed{
 
-    public static function getColumn(string $table, string $idColumn, mixed $idValue, string $column): mixed {
-
-        if (!self::validateTable($table, [$idColumn, $column])) {
+        if(!self::validateTable($table, [$idColumn, $column])){
             return null;
         }
 
@@ -181,9 +201,7 @@ class Database{
         return $value === false ? null : $value;
     }
 
-
-    public static function deleteRow(string $table, string $keyColumn, mixed $keyValue): bool {
-
+    public static function deleteRow(string $table, string $keyColumn, mixed $keyValue): bool{
 
         self::logging($table, "delete");
 
@@ -196,51 +214,65 @@ class Database{
         return $stmt->execute([':value' => $keyValue]);
     }
 
-
     //Принимает любой SQL запрос
     //При использовании метода не допускать пользовательский ввод в $sql
     public static function executeQuery(string $sql, array $params = []){
 
         self::logging("executeQuery", $sql);
 
-        $stmt = self::pdo()->prepare($sql);
-
-        $stmt->execute($params);
-
-        return $stmt;
+        try{
+            $stmt = self::pdo()->prepare($sql);
+            $stmt->execute($params);
+            return $stmt;
+        }catch(\Throwable $e){
+            \App\Utils\Logger::exception($e, 'database');
+            throw $e;
+        }
     }
-
 
     public static function lastInsertId(): int{
         return (int)self::pdo()->lastInsertId();
     }
 
     public static function resetConnection(): void{
+
         self::$db = null;
+        self::$afterCommit = [];
     }
 
-    public static function beginTransaction(): void {
+    public static function beginTransaction(): void{
         self::pdo()->beginTransaction();
     }
 
-    public static function commit(): void {
-       self::pdo()->commit();
+    public static function afterCommit(callable $callback): void{
+
+        if(self::pdo()->inTransaction()) self::$afterCommit[] = $callback;
+        else $callback();
     }
 
-    public static function rollBack(): void {
-        if (self::pdo()->inTransaction()) {
+    public static function commit(): void{
+
+        self::pdo()->commit();
+        $callbacks = self::$afterCommit;
+        self::$afterCommit = [];
+        foreach($callbacks as $callback) $callback();
+    }
+
+    public static function rollBack(): void{
+
+        self::$afterCommit = [];
+        if(self::pdo()->inTransaction()){
             self::pdo()->rollBack();
         }
     }
 
+    private static function validateTable(string $table, array $columns): bool{
 
-    //Ну типа проверяем что передается таблица а не какой нибудь рандом текст
-    private static function validateTable(string $table, array $columns): bool {
-        if (!isset(self::$whitelist[$table])) {
+        if(!isset(self::$whitelist[$table])){
             return false;
         }
 
-        foreach ($columns as $col) {
+        foreach($columns as $col){
             if(!self::checkColumn($table, $col))
                 return false;
         }
@@ -248,29 +280,17 @@ class Database{
         return true;
     }
 
-    private static function checkColumn(string $table, string $column): bool {
+    private static function checkColumn(string $table, string $column): bool{
 
-        if (!isset(self::$whitelist[$table]) || !in_array($column, self::$whitelist[$table], true)) {
-           return false;
+        if(!isset(self::$whitelist[$table]) || !in_array($column, self::$whitelist[$table], true)){
+            return false;
         }
 
         return true;
 
     }
 
-    private static function logging(string $table, string $type){
-
-          if (getenv('WL_DB_DEBUG') !== '1') return;
-
-          if(!is_dir(__DIR__ . "/../../logs"))
-            mkdir(__DIR__ . "/../../logs");
-
-          $logFile = __DIR__ . '/../../logs/log.txt';
-
-          $logMessage = "[" . date('Y-m-d H:i:s') . "] request \"{$table}\": {$type}\n" ;
-
-          file_put_contents($logFile, $logMessage, FILE_APPEND | LOCK_EX);
-
+    private static function logging(string $table, string $type): void{
+        if(getenv('WL_DB_DEBUG') === '1') \App\Utils\Logger::write('database', 'query', ['action' => 'execute']);
     }
-
 }

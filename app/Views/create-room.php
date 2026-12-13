@@ -40,7 +40,7 @@
                     <div class="field-stack">
                         <label for="roomVideoUrl">Ссылка на видео <span class="required">*</span></label>
                         <input class="base-input" name="roomVideoUrl" id="roomVideoUrl" type="url" placeholder="https://example.com/video.mp4" required>
-                        <small class="muted">Доступно: MP4 / WebM<?php foreach (['youtube' => 'YouTube', 'vk' => 'VK Видео', 'drive' => 'Google Диск'] as $provider => $label): ?><?= \App\Utils\VideoSource::enabled($provider) ? ' · ' . $label : '' ?><?php endforeach; ?>.</small>
+                        <small class="muted">Доступно: MP4 / WebM<?php foreach(['youtube' => 'YouTube', 'vk' => 'VK Видео', 'drive' => 'Google Диск'] as $provider => $label): ?><?= \App\Utils\VideoSource::enabled($provider) ? ' · ' . $label : '' ?><?php endforeach; ?>.</small>
                     </div>
 
                     <div class="field-stack">
@@ -51,9 +51,7 @@
 
                             <span class="upload-placeholder" id="room-cover-placeholder" aria-hidden="true">
                                 <span class="upload-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
-                                    </svg>
+                                    <span class="wl-icon" style="--wl-icon:url(/images/icons/upload.svg)" aria-hidden="true"></span>
                                 </span>
                                 <strong>Нажмите для загрузки</strong>
                                 <small>или перетащите изображение сюда</small>
@@ -67,9 +65,7 @@
                         <div class="upload-selection" id="room-cover-selection" hidden>
                             <span id="room-cover-filename" class="muted" role="status"></span>
                             <button class="base-btn secondary-btn upload-remove" id="room-cover-remove" type="button" aria-label="Удалить выбранную обложку">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                                    <path d="m6 6 12 12M18 6 6 18"/>
-                                </svg>
+                                <span class="wl-icon" style="--wl-icon:url(/images/icons/close.svg)" aria-hidden="true"></span>
                                 Удалить
                             </button>
                         </div>
@@ -88,10 +84,7 @@
                             <label class="room-type-option">
                                 <input class="sr-only" name="accessPublic" type="radio" value="False" checked>
                                 <span class="room-type-card">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="5" y="10" width="14" height="11" rx="2"/>
-                                        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
-                                    </svg>
+                                    <span class="wl-icon" style="--wl-icon:url(/images/icons/private-room.svg)" aria-hidden="true"></span>
                                     <span><strong>Приватная</strong><small>По приглашению</small></span>
                                 </span>
                             </label>
@@ -99,10 +92,7 @@
                             <label class="room-type-option">
                                 <input class="sr-only" name="accessPublic" type="radio" value="True" <?= $premium ? '' : 'disabled' ?>>
                                 <span class="room-type-card">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="9"/>
-                                        <path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>
-                                    </svg>
+                                    <span class="wl-icon" style="--wl-icon:url(/images/icons/public-room.svg)" aria-hidden="true"></span>
                                     <span><strong>Публичная</strong><small><?= $premium ? 'В списке комнат' : 'Только Premium' ?></small></span>
                                 </span>
                             </label>

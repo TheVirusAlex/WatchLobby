@@ -1,13 +1,9 @@
 <div class="profile-block edit">
 
 
-
     <h1 class="profile-block-title edit">
-        <a href="profile" class="back-link">
-            <svg width="16" height="16" viewBox="0 0 334 334" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10.6066 167.584L173.241 330.219" stroke-width="40" stroke="currentColor"/>
-                <path d="M3.53554 167.584L167.584 3.53557" stroke-width="40" stroke="currentColor"/>
-            </svg>
+        <a href="profile" class="back-link" aria-label="Вернуться в профиль">
+            <span class="wl-icon" style="--wl-icon:url(/images/icons/back.svg);width:16px;height:16px" aria-hidden="true"></span>
         </a>
         Редактировать профиль
     </h1>
@@ -17,8 +13,7 @@
         <div class="editprofile-block-avatar">
 
 
-
-                <?php if (\App\Utils\AuthHelper::avatar() !== ''): ?>
+                <?php if(\App\Utils\AuthHelper::avatar() !== ''): ?>
                     <img id="avatar-preview" class="profile-user-avatar" src="/uploads/avatars/<?= htmlspecialchars(\App\Utils\AuthHelper::avatar()) ?>" alt="Аватар профиля">
 
                 <?php else: ?>
@@ -33,7 +28,6 @@
                     <input form="profile-edit-form" type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
 
                 <p class="editavatar-hint">Рекомендуемый размер: 200x200.<br> Форматы: JPG, PNG</p>
-
 
 
         </div>
@@ -55,6 +49,11 @@
                 </div>
 
                 <div class="auth-form-password edit">
+                    <label class="auth-form-label edit" for="current-password">Текущий пароль для смены пароля: </label>
+                    <input id="current-password" class="base-input password" type="password" name="current_password" autocomplete="current-password"/>
+                </div>
+
+                <div class="auth-form-password edit">
                     <label class="auth-form-label edit" for="password-input">Новый пароль: </label>
                     <input id="password-input" class="base-input password" type="password" placeholder="Пароль" name="password" autocomplete="new-password"/>
                 </div>
@@ -71,4 +70,13 @@
     </div>
 </div>
 
-<script src="/js/loadavatar.js"></script>
+<?php if(!\App\Utils\AuthHelper::isSystemAdmin()): ?>
+<section class="page-block account-delete-block field-stack"><h2>Удаление аккаунта</h2>
+<p class="muted">Это действие прекращает доступ к вашему аккаунту и комнатам.</p>
+<form action="/profile/delete" method="POST" class="field-stack" data-confirm-action>
+<input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(\App\Utils\Csrf::token()) ?>">
+<label>Текущий пароль <input class="base-input" type="password" name="password" autocomplete="current-password" required></label>
+<label><input type="checkbox" name="confirm_delete" value="1" required> Подтверждаю удаление аккаунта и прекращение доступа к комнатам.</label>
+<button class="base-btn" type="submit">Удалить аккаунт</button></form></section>
+<?php endif; ?>
+<script src="/js/loadavatar.js?v=2"></script>

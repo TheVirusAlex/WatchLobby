@@ -12,9 +12,9 @@
     </form>
 
     <div class="room-list">
-        <?php foreach (($data['users'] ?? []) as $user): ?>
+        <?php foreach(($data['users'] ?? []) as $user): ?>
             <article class="room-card">
-                <?php if (!empty($user['avatar'])): ?>
+                <?php if(!empty($user['avatar'])): ?>
                     <img class="user-search-avatar" src="/uploads/avatars/<?= htmlspecialchars((string)$user['avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="Аватар <?= htmlspecialchars((string)$user['login'], ENT_QUOTES, 'UTF-8') ?>">
                 <?php else: ?>
                     <img class="user-search-avatar" src="/images/icons/profile.svg" alt="">
@@ -28,7 +28,7 @@
             </article>
         <?php endforeach; ?>
 
-        <?php if (empty($data['users'])): ?>
+        <?php if(empty($data['users'])): ?>
             <div class="empty-block">
                 <h2>Пользователи не найдены</h2>
                 <p>Проверьте логин или попробуйте другой запрос.</p>

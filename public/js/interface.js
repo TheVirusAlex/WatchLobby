@@ -22,9 +22,9 @@ if(userSearchForm){
             option.setAttribute('role', 'option');
 
             const avatar = document.createElement('img');
-            avatar.src = user.avatar
-                ? '/uploads/avatars/' + encodeURIComponent(user.avatar)
-                : '/images/icons/profile.svg';
+            avatar.src = user.avatar ?
+                '/uploads/avatars/' + encodeURIComponent(user.avatar) :
+                '/images/icons/profile.svg';
             avatar.alt = '';
             avatar.loading = 'lazy';
 
@@ -42,12 +42,14 @@ if(userSearchForm){
         suggestionRequest?.abort();
         suggestionRequest = new AbortController();
 
-        try{
+        try {
             const url = '/user/suggestions?search=' + encodeURIComponent(query);
-            const response = await fetch(url, {signal: suggestionRequest.signal});
+            const response = await fetch(url, {
+                signal: suggestionRequest.signal
+            });
             if(!response.ok) throw new Error('Suggestion request failed');
             renderSuggestions(await response.json());
-        }catch(error){
+        }catch (error){
             if(error.name !== 'AbortError') closeSuggestions();
         }
     };
@@ -122,10 +124,10 @@ document.querySelectorAll('[data-toggle]').forEach((input) => {
 const paymentBtn = document.querySelector('[data-test-payment]');
 if(paymentBtn){
     paymentBtn.addEventListener('click', () => {
-        document.getElementById('payment-result').textContent = 'Тест завершён. Реальная оплата и изменение подписки не выполнялись.';
+        document.getElementById('payment-result').textContent =
+            'Тест завершён. Реальная оплата и изменение подписки не выполнялись.';
     });
 }
-
 
 // Меню профиля: мышь, касание и клавиатура
 document.querySelectorAll('.header-profile-user[aria-controls]').forEach((button) => {
@@ -141,10 +143,12 @@ document.querySelectorAll('.header-profile-user[aria-controls]').forEach((button
         if(hover.matches && event.pointerType === 'mouse') setOpen(true);
     });
     container.addEventListener('pointerleave', (event) => {
-        if(hover.matches && event.pointerType === 'mouse' && !dropdown.contains(document.activeElement)) setOpen(false);
+        if(hover.matches && event.pointerType === 'mouse' && !dropdown.contains(document.activeElement))
+            setOpen(false);
     });
     button.addEventListener('click', (event) => {
-        if(hover.matches && event.detail > 0 && event.pointerType !== 'touch' && event.pointerType !== 'pen') setOpen(true);
+        if(hover.matches && event.detail > 0 && event.pointerType !== 'touch' && event.pointerType !== 'pen')
+            setOpen(true);
         else setOpen(!isOpen());
     });
     container.addEventListener('focusout', (event) => {
@@ -167,13 +171,12 @@ const openModeration = (dialog, trigger) => {
     dialog.querySelector('[data-dialog-mode]').textContent = 'Решение сохраняется на сервере.';
     dialog.showModal();
 };
-document.querySelectorAll('.admin-dialog').forEach((dialog) => {
+document.querySelectorAll('.wl-dialog').forEach((dialog) => {
     dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
         button.addEventListener('click', () => dialog.close());
     });
     dialog.addEventListener('close', () => dialog.trigger?.focus());
 });
-
 
 const reportDialog = document.getElementById('report-review-dialog');
 if(reportDialog){
@@ -192,7 +195,8 @@ if(reportDialog){
             form.elements.report_id.value = button.dataset.id;
             form.querySelector('[data-report-target]').textContent = button.dataset.target;
             form.querySelector('[data-report-reason]').textContent = button.dataset.reason || 'Не указана';
-            form.querySelector('[data-report-description]').textContent = button.dataset.description || 'Текст жалобы не передан.';
+            form.querySelector('[data-report-description]').textContent = button.dataset.description ||
+                'Текст жалобы не передан.';
             form.elements.moderator_note.value = button.dataset.note;
             setLink('[data-report-target-link]', button.dataset.url);
             setLink('[data-report-room-link]', button.dataset.roomUrl);
@@ -210,5 +214,28 @@ if(reportDialog){
             openModeration(reportDialog, button);
         });
     });
- }
+}
 
+// Общие диалоги: настройка приватности и управление аккаунтом.
+document.querySelectorAll('[data-open-dialog]').forEach(button => {
+    const dialog = document.getElementById(button.dataset.openDialog);
+    if(!dialog) return;
+    button.addEventListener('click', () => {
+        dialog.trigger = button;
+        dialog.showModal();
+    });
+});
+
+document.querySelectorAll('.admin-account-panel').forEach(panel => {
+    const sections = [...panel.querySelectorAll('.admin-action-item')];
+    sections.forEach(section => {
+        section.addEventListener('toggle', () => {
+            if(section.open) sections.forEach(other => {
+                if(other !== section) other.open = false;
+            });
+        });
+    });
+    panel.closest('dialog')?.addEventListener('close', () => {
+        sections.forEach(section => section.open = false);
+    });
+});

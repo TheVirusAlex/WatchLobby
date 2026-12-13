@@ -1,4 +1,4 @@
-@import url('common.css?v=2');
+@import url('common.css?v=4');
 
 
 /* Размеры общих компонентов для панели администратора */
@@ -9,7 +9,8 @@
     --layout-profile-width: 130px;
     --layout-button-min-height: 38px;
     --layout-button-padding: 7px 12px;
-    --layout-input-padding: 6px;
+    --layout-input-padding: 8px 10px;
+    --layout-input-min-height: 42px;
     --layout-input-font-size: 12px;
     --layout-input-color: var(--input-text-color);
     --layout-input-placeholder: var(--input-text-placeholder);
@@ -39,12 +40,6 @@
     padding-bottom: 40px;
 }
 
-.base-btn:disabled,
-.base-input:disabled{
-    opacity: .55;
-    cursor: not-allowed;
-}
-
 .base-btn:disabled:hover{
     background-color: var(--accent-color);
     color: var(--base-font-color);
@@ -60,7 +55,7 @@ body:has(.admin-dialog[open]){
 .admin-block{
     display: flex;
     flex-direction: column;
-    margin-top: 24px;
+    margin: 0;
     gap: 16px;
     min-width: 0;
 }
@@ -104,7 +99,7 @@ body:has(.admin-dialog[open]){
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
+    margin: 24px 0;
 }
 
 .admin-nav a{
@@ -342,6 +337,7 @@ body:has(.admin-dialog[open]){
 }
 
 .admin-status[data-status="Активна"],
+.admin-status[data-status="Удовлетворена"],
 .admin-status[data-status="Рассмотрена"]{
     background: #11362e;
     color: #92e6bc;
@@ -361,6 +357,23 @@ body:has(.admin-dialog[open]){
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+}
+
+.admin-actions > form{
+    margin: 0;
+}
+
+.base-btn.admin-icon-btn{
+    width: var(--layout-button-min-height);
+    height: var(--layout-button-min-height);
+    padding: 0;
+    color: #ff8794;
+    border-color: #713747;
+}
+
+.base-btn.admin-icon-btn:hover{
+    background: #3a202a;
+    color: #ffb4bd;
 }
 
 .admin-secondary-btn{
@@ -401,24 +414,6 @@ body:has(.admin-dialog[open]){
     border-color: #713747;
 }
 
-.admin-dialog{
-    width: min(540px, calc(100% - 24px));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: clamp(16px, 4vw, 24px);
-    color: var(--base-font-color);
-    background: var(--block-bg-color);
-    border: 1px solid var(--block-border-color);
-    border-radius: 12px;
-    box-shadow: 0 20px 60px #0008;
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
-}
-
-.admin-dialog::backdrop{
-    background: #050b15b8;
-}
-
 .moderation-form{
     display: flex;
     flex-direction: column;
@@ -431,44 +426,6 @@ body:has(.admin-dialog[open]){
     flex-direction: column;
     min-width: 0;
     gap: 7px;
-}
-
-.dialog-heading{
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.dialog-heading h2{
-    font-size: 22px;
-    margin: 0;
-    overflow-wrap: anywhere;
-}
-
-.dialog-close{
-    border: 1px solid var(--block-border-color);
-    background: transparent;
-    color: white;
-    border-radius: 8px;
-    font-size: 24px;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    cursor: pointer;
-    transition: background-color .15s, color .15s, filter .12s, transform .12s;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.dialog-close:hover{
-    background: var(--input-text-bg);
-}
-
-.dialog-actions{
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 10px;
 }
 
 .moderation-form .base-input{
@@ -528,11 +485,155 @@ body:has(.admin-dialog[open]){
 }
 
 
+.wl-stat-chart{
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    margin: 1rem 0;
+}
+
+.wl-stat-chart > div{
+    flex: 1;
+    min-width: 0;
+    background: #548aca;
+    border-radius: 3px 3px 0 0;
+}
+
+
+/* Управление аккаунтами и журнал */
+
+.admin-account-action{
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.admin-action-item{
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--block-border-color);
+    border-radius: 8px;
+    background: var(--base-body-color);
+}
+
+.admin-action-item summary{
+    cursor: pointer;
+    color: var(--base-font-color);
+}
+
+.admin-action-item[open] .admin-account-action{
+    padding-top: 12px;
+}
+
+.admin-account-action + .admin-account-action{
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--block-border-color);
+}
+
+.admin-account-action .base-btn{
+    justify-self: end;
+}
+
+.admin-account-panel{
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.journal-detail{
+    max-width: 36rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.admin-panel .field-stack{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    align-items: end;
+    gap: 12px;
+}
+
+.admin-panel .field-stack label{
+    min-width: 0;
+}
+
+.users-table td[data-label="Блокировка"]{
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.admin-table-scroll{
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table-scroll .users-table{
+    min-width: 0;
+}
+
+.admin-block progress{
+    width: 100%;
+    height: 10px;
+    accent-color: var(--accent-color);
+}
+
+.admin-account-panel .base-btn{
+    max-width: 100%;
+    white-space: normal;
+}
+
+.admin-account-panel label{
+    color: var(--input-text-color);
+    font-size: 13px;
+}
+
+.admin-panel .table-wrap{
+    margin-top: 18px;
+}
+
+.admin-panel .field-stack > .base-btn{
+    margin: 0;
+    min-height: var(--layout-input-min-height);
+}
+
+.journal-detail details{
+    min-width: 0;
+    margin-top: 6px;
+}
+
+.journal-detail summary{
+    cursor: pointer;
+    color: var(--input-text-color);
+}
+
+.journal-detail pre{
+    max-width: 100%;
+    padding: 10px;
+    background: var(--base-body-color);
+    border: 1px solid var(--block-border-color);
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 12px;
+}
+
 /* Адаптивность и настройки браузера */
 
 @media (max-width: 1100px){
 
-    .table-wrap:has(.admin-card-table){
+    .journal-detail{
+        max-width: none;
+    }
+
+    .admin-card-table td > div{
+        min-width: 0;
+    }
+
+    .admin-card-wrap{
         border: 0;
         overflow: visible;
         margin-top: 18px;
@@ -614,7 +715,7 @@ body:has(.admin-dialog[open]){
     }
 
     .admin-card-table td.table-actions,
-    .admin-card-table td:last-child:not(.table-empty){
+    .admin-card-table td.journal-detail{
         grid-template-columns: minmax(0,1fr);
     }
 
@@ -679,6 +780,14 @@ body:has(.admin-dialog[open]){
         padding: 12px;
     }
 
+    .admin-panel .field-stack{
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-panel .field-stack > .base-btn{
+        width: 100%;
+    }
+
     .admin-nav{
         gap: 8px;
     }
@@ -691,11 +800,6 @@ body:has(.admin-dialog[open]){
 
     .admin-nav .admin-demo-toggle{
         margin-left: 0;
-    }
-
-    .base-btn,
-    .dialog-close{
-        min-height: 44px;
     }
 
     .dialog-actions > .base-btn{
@@ -722,17 +826,8 @@ body:has(.admin-dialog[open]){
 
 }
 
-.wl-stat-chart {
-    height: 150px;
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
-    margin: 1rem 0;
-}
-
-.wl-stat-chart > div {
-    flex: 1;
-    min-width: 0;
-    background: #548aca;
-    border-radius: 3px 3px 0 0;
+@media (max-width: 460px){
+    .header-profile-login{
+        display: none;
+    }
 }

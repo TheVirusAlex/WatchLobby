@@ -17,6 +17,6 @@
         </form>
     <?php elseif(!empty($data['pending'])): ?>
         <p>Владелец или модератор должен одобрить ваш вход.</p>
-        <a class="base-btn" href="/room?id=<?= (int)$data['room_id'] ?>">Проверить статус</a>
+        <p id="room-waiting" data-room-id="<?= (int)$data['room_id'] ?>" role="status">Ожидание подтверждения…</p><script src="/js/room-waiting.js?v=1" defer></script>
     <?php endif; ?>
 </section>

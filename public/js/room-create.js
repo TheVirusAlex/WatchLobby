@@ -19,15 +19,14 @@
         passwordField.disabled = !passwordOption.checked || !!publicRoom;
         passwordField.required = !passwordField.disabled;
         passwordBlock.hidden = passwordField.disabled;
-        passwordHint.textContent = publicRoom
-            ? 'Доступно только для приватных комнат'
-            : 'Дополнительная защита комнаты';
+        passwordHint.textContent = publicRoom ?
+            'Доступно только для приватных комнат' :
+            'Дополнительная защита комнаты';
     }
 
     access.forEach(input => input.addEventListener('change', updateRoomPassword));
     passwordOption.addEventListener('change', updateRoomPassword);
     updateRoomPassword();
-
 
     // Выбор и предпросмотр обложки
 
@@ -91,7 +90,7 @@
         filename.textContent = file.name;
         selection.hidden = false;
 
-        try{
+        try {
             previewUrl = URL.createObjectURL(file);
 
             preview.onload = () => {
@@ -105,7 +104,7 @@
             };
 
             preview.src = previewUrl;
-        }catch(error){
+        }catch (error){
             showError('Предпросмотр недоступен в этом браузере. Файл выбран.');
         }
     }
@@ -117,7 +116,6 @@
         updateCover();
         cover.focus();
     });
-
 
     // Перетаскивание файла в нативное поле формы
 
@@ -166,13 +164,13 @@
             return;
         }
 
-        try{
+        try {
             cover.files = files;
 
             if(cover.files.length !== 1) throw new Error('FileList unavailable');
 
             updateCover();
-        }catch(error){
+        }catch (error){
             showError('Перетаскивание недоступно в этом браузере. Нажмите на область загрузки и выберите файл.');
         }
     });

@@ -1,6 +1,5 @@
 <?php
 
-// Enable providers only after legal and deployment checks. The Drive key is a browser key, not a secret.
 return [
     'youtube' => false,
     'vk' => false,

@@ -18,9 +18,9 @@ class RoomRepository{
 
     }
 
-    public function getTariff(int $id): array|false{
+    public function getTariff(int $id, bool $lock = false): array|false{
 
-        $sql = 'SELECT u.id, u.is_banned, u.is_deleted, ' . self::PREMIUM . ' AS premium FROM users u WHERE u.id = ?';
+        $sql = 'SELECT u.id, u.is_banned, u.is_deleted, ' . self::PREMIUM . ' AS premium FROM users u WHERE u.id = ?' . ($lock ? ' FOR UPDATE' : '');
         return db::executeQuery($sql, [$id])->fetch();
 
     }
@@ -29,44 +29,12 @@ class RoomRepository{
         return (int)db::executeQuery('SELECT COUNT(*) FROM rooms WHERE owner_id = ? AND is_deleted = 0', [$ownerId])->fetchColumn();
     }
 
-    public function create(int $ownerId, array $room): int{
-
-        db::beginTransaction();
-
-        try{
-            $sql = 'SELECT u.id, u.is_banned, u.is_deleted, ' . self::PREMIUM . ' AS premium FROM users u WHERE u.id = ? FOR UPDATE';
-            $user = db::executeQuery($sql, [$ownerId])->fetch();
-
-            if(!$user || $user['is_banned'] || $user['is_deleted'])
-                throw new \DomainException('Создание комнаты недоступно.');
-
-            $premium = (bool)$user['premium'];
-
-            if($this->countRooms($ownerId) >= ($premium ? 10 : 1))
-                throw new \DomainException('Достигнут лимит комнат.');
-
-            if((!$room['is_private'] && !$premium) || $room['max_participants'] > ($premium ? 10 : 3))
-                throw new \DomainException('Настройки не соответствуют тарифу.');
-
-            $room['owner_id'] = $ownerId;
-            $room['premium_required'] = (int)$premium;
-            $room['invite_token'] = bin2hex(random_bytes(32));
-
-            if(!db::insertRow('rooms', array_keys($room), array_values($room)))
-                throw new \RuntimeException('Не удалось создать комнату.');
-
-            $id = db::lastInsertId();
-            db::commit();
-            return $id;
-
-        }catch(\Throwable $e){
-            db::rollBack();
-            throw $e;
-        }
-
+    public function insertRoom(array $room): int{
+        return db::insertRow('rooms', array_keys($room), array_values($room)) ? db::lastInsertId() : 0;
     }
 
     public function getOwnedRooms(int $ownerId): array{
+
         $sql = 'SELECT ' . self::FIELDS . ' FROM rooms r JOIN users u ON u.id = r.owner_id WHERE r.owner_id = ? AND r.is_deleted = 0 ORDER BY r.id DESC';
         return db::executeQuery($sql, [$ownerId])->fetchAll();
     }
@@ -81,17 +49,17 @@ class RoomRepository{
 
     }
 
-    public function getAdminRooms(int $id = 0): array
-    {
+    public function getAdminRooms(int $id = 0): array{
+
         $sql = 'SELECT ' . self::FIELDS . ' FROM rooms r JOIN users u ON u.id = r.owner_id';
-        if ($id > 0) {
+        if($id > 0){
             return db::executeQuery($sql . ' WHERE r.id = ?', [$id])->fetchAll();
         }
         return db::executeQuery($sql . ' WHERE r.is_deleted = 0 ORDER BY r.id DESC LIMIT 200')->fetchAll();
     }
 
-    public function countAvailable(): int
-    {
+    public function countAvailable(): int{
+
         $sql = 'SELECT COUNT(*) FROM rooms r JOIN users u ON u.id = r.owner_id WHERE r.is_deleted = 0 AND r.is_banned = 0 AND u.is_banned = 0 AND u.is_deleted = 0 AND NOT ' . self::FROZEN . ' AND (r.is_private = 1 OR ' . self::PREMIUM . ')';
         return (int)db::executeQuery($sql)->fetchColumn();
     }
@@ -99,20 +67,28 @@ class RoomRepository{
     // Общий метод удаления владельцем и администратором. Авторизацию проверяем в самом запросе.
     public function deleteRoom(int $id, int $actorId): bool{
 
-        $sql = "UPDATE rooms r JOIN users u ON u.id = ? SET r.is_deleted = 1 WHERE r.id = ? AND r.is_deleted = 0 AND u.is_deleted = 0 AND u.is_banned = 0 AND (r.owner_id = u.id OR u.role = 'admin')";
+        $sql = "UPDATE rooms r JOIN users u ON u.id = ? SET r.is_deleted = 1 WHERE r.id = ? AND r.is_deleted = 0 AND u.is_deleted = 0 AND u.is_banned = 0 AND (r.owner_id = u.id OR u.role IN ('admin','sysadmin'))";
         return db::executeQuery($sql, [$actorId, $id])->rowCount() > 0;
 
     }
 
     public function setBanned(int $id, int $actorId, bool $ban, ?string $reason): void{
 
-        $sql = "UPDATE rooms r JOIN users u ON u.id = ? SET r.is_banned = ?, r.ban_reason = ? WHERE r.id = ? AND r.is_deleted = 0 AND u.role = 'admin' AND u.is_deleted = 0 AND u.is_banned = 0";
+        $sql = "UPDATE rooms r JOIN users u ON u.id = ? SET r.is_banned = ?, r.ban_reason = ? WHERE r.id = ? AND r.is_deleted = 0 AND u.role IN ('admin','sysadmin') AND u.is_deleted = 0 AND u.is_banned = 0";
         db::executeQuery($sql, [$actorId, (int)$ban, $reason, $id]);
 
     }
 
     public function isAvailable(array $room): bool{
         return !$room['is_deleted'] && !$room['is_banned'] && !$room['is_frozen'] && !$room['owner_banned'] && !$room['owner_deleted'] && ($room['is_private'] || $room['owner_premium']);
+    }
+
+    public function changeVideo(int $id, string $provider, string $url): void{
+        db::executeQuery('UPDATE rooms SET video_url = ?, video_provider = ?, video_revision = video_revision + 1, video_position = 0, is_playing = 0, video_updated_at = UTC_TIMESTAMP(3) WHERE id = ?', [
+            $url,
+            $provider,
+            $id
+        ]);
     }
 
     public function saveVideoState(int $id, float $position, bool $playing): void{
@@ -123,8 +99,8 @@ class RoomRepository{
     }
 
     public function recoverVideoStates(): void{
+
         // После аварийного завершения не считаем время простоя временем просмотра.
         db::executeQuery('UPDATE rooms SET is_playing = 0, video_updated_at = UTC_TIMESTAMP(3) WHERE is_playing = 1');
     }
-
 }

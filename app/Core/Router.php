@@ -2,15 +2,11 @@
 
 namespace App\Core;
 
-
 class Router{
 
     //Таблица маршрутов
 
     public array $routes = [];
-    private $notFoundHandler = null;
-    private $serverErrorHandler = null;
-
 
     public function get(string $path, callable|array $handler): void{
         $this->routes['GET'][$path] = $handler;
@@ -18,14 +14,6 @@ class Router{
 
     public function post(string $path, callable|array $handler): void{
         $this->routes['POST'][$path] = $handler;
-    }
-
-    public function notFound(callable|array $handler): void{
-        $this->notFoundHandler = $handler;
-    }
-
-    public function serverError(callable|array $handler): void{
-        $this->serverErrorHandler = $handler;
     }
 
     private function invoke(callable|array $handler, array $params = []): void{
@@ -39,58 +27,54 @@ class Router{
 
     }
 
+    private function pattern(string $route): string{
+        return '#^' . preg_replace('#\{(\w+)}#', '(\d+)', $route) . '$#';
+    }
 
     public function dispatch(string $method, string $uri): void{
 
-        try{
+        if($method === 'HEAD') $method = 'GET';
 
-            if($method === 'HEAD')
-                $method = 'GET';
+        $path = parse_url($uri, PHP_URL_PATH);
 
-            $uri = parse_url($uri, PHP_URL_PATH);
-            $uri = rtrim($uri, '/') ?: '/';
+        if(!is_string($path)) 
+            ErrorResponse::send(400);
 
-            foreach($this->routes[$method] ?? [] as $route => $handler){
+        $uri = rtrim($path, '/') ?: '/';
 
-                $pattern = '#^' . preg_replace('#\{(\w+)}#', '(\d+)', $route) . '$#';
+        foreach($this->routes[$method] ?? [] as $route => $handler){
 
-                if(preg_match($pattern, $uri, $matches)){
-                    array_shift($matches);
+            if(preg_match($this->pattern($route), $uri, $matches)){
+                array_shift($matches);
 
-                    $this->invoke($handler, $matches);
+                \App\Utils\Logger::route($route);
+                
+                $this->invoke($handler, $matches);
 
-                    return;
-                }
+                return;
             }
-
-            http_response_code(404);
-
-            if($this->notFoundHandler !== null){
-                $this->invoke($this->notFoundHandler);
-            }else{
-                echo "Страница не найдена!";
-            }
-
-        }catch (\Throwable $e){
-
-            error_log((string)$e);
-
-            http_response_code(500);
-
-            if($this->serverErrorHandler !== null){
-
-                try{
-                    $this->invoke($this->serverErrorHandler);
-                }catch (\Throwable $e){
-                    error_log((string)$e);
-                    echo "Внутренняя ошибка сервера!";
-                }
-
-            }else{
-                echo "Внутренняя ошибка сервера!";
-            }
-
         }
-    }
 
+        $allowed = [];
+        foreach($this->routes as $verb => $routes){
+
+            foreach($routes as $route => $handler){
+
+                if(preg_match($this->pattern($route), $uri)){
+
+                    $allowed[] = $verb;
+
+                    if($verb === 'GET') 
+                        $allowed[] = 'HEAD';
+
+                    break;
+                }
+            }
+        }
+        if($allowed){
+            header('Allow: ' . implode(', ', $allowed));
+            ErrorResponse::send(405);
+        }
+        ErrorResponse::send(404);
+    }
 }

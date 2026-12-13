@@ -10,6 +10,10 @@
     ?>
 
 
+    <?php if(!empty($data['notice'])): ?>
+        <p class="auth-intro" role="status"><?= htmlspecialchars($data['notice']) ?></p>
+    <?php endif; ?>
+
     <form class="auth-form" method="POST" action="/login" name="login_form">
 
         <div class="auth-form-login">
@@ -25,7 +29,7 @@
             <input id="password-input" class="base-input password" type="password" placeholder="Пароль" name="password" autocomplete="current-password" required/>
             <a class="forgot-password" href="/resetpassword">Забыли пароль?</a>
         </div>
-        <p class="auth-form-sign">При первом входе или обновлении документов потребуется подтверждение <a href="/tos">условий</a> и <a href="/privacy">политики</a>.</p>
+
         <button class="base-btn login" type="submit">Войти</button>
 
     </form>
