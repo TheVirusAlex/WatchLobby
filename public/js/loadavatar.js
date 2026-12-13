@@ -2,51 +2,60 @@ const btn = document.getElementById("loadAvatarBtn");
 const input = document.getElementById("loadAvatarInput");
 const avatarPreview = document.getElementById('avatar-preview');
 const hiddenToken = document.getElementById("avatar-temp-token");
+const form = document.getElementById('profile-edit-form');
 
 const avatarsDirPath = "/uploads/avatars/temp/";
 
-
 const ALLOWED = ['image/jpeg', "image/png", "image/webp"];
-
 const MAX_BYTES = 5 * 1024 * 1024;
 
-btn.addEventListener("click", () => input.click());
+if(btn && input && avatarPreview && hiddenToken && form){
+    btn.addEventListener("click", () => input.click());
 
-input.addEventListener('change', async () => {
-    const file = input.files[0];
+    input.addEventListener('change', async () => {
+        const file = input.files[0];
 
-    if(!file)
-        return;
+        if(!file)
+            return;
 
-    if(!file.type.startsWith('image/')) {
-        alert("Можно загружать только изображения");
-        return;
-    }
+        if(!ALLOWED.includes(file.type) || file.size > MAX_BYTES){
+            alert("Можно загружать только изображения");
+            return;
+        }
 
-    const oldAvatarSrc = avatarPreview.src;
-    avatarPreview.src = URL.createObjectURL(file);
+        const oldAvatarSrc = avatarPreview.src;
+        const previewUrl = URL.createObjectURL(file);
+        avatarPreview.src = previewUrl;
 
-    const formData = new FormData(document.getElementById('profile-edit-form'));
+        try {
 
-    formData.append('avatar', file);
+            const csrfToken = document.querySelector('input[name="_csrf_token"]');
 
-    const res = await fetch('editprofile/upload', {
-        method: 'POST',
-        body: formData,
+            if(!csrfToken || !csrfToken.value){
+                throw new Error("CSRF-токен не найден");
+            }
+
+            const formData = new FormData();
+            formData.set('avatar', file);
+            formData.set('_csrf_token', csrfToken.value);
+
+            const response = await fetch('/editprofile/upload', {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await response.json();
+
+            if(!response.ok){
+                throw new Error(data.error || "Ошибка загрузки");
+            }
+
+            hiddenToken.value = data.token;
+            avatarPreview.src = avatarsDirPath + data.url;
+            URL.revokeObjectURL(previewUrl);
+        }catch (error){
+            avatarPreview.src = oldAvatarSrc;
+            URL.revokeObjectURL(previewUrl);
+            alert(error instanceof Error ? error.message : "Ошибка загрузки");
+        }
     });
-
-    if(!res.ok){
-        avatarPreview.src = oldAvatarSrc;
-        const err = await res.json();
-        alert(err.error || "Ошибка загрузки");
-        return;
-    }
-    
-    const data = await res.json();
-
-    currentToken = data.token;
-    hiddenToken.value = data.token;
-
-    avatarPreview.src = avatarsDirPath + data.url;
-
-});
+}

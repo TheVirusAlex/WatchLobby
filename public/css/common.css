@@ -1,0 +1,849 @@
+/* Переменные проекта и шрифты */
+
+:root{
+    --base-body-color: #091725;
+    --base-font-color: white;
+    --base-font-family: "Monda", "Montserrat", sans-serif;
+    --block-border-color: #142e47;
+    --accent-color: #5755FB;
+    --block-bg-color: #0e1b2f;
+    --btn-hover: #3b39cd;
+    --btn-text-hover: rgb(221, 220, 220);
+    --input-text-bg: #13233b;
+    --input-text-border: #142e47;
+    --input-text-color: #98b5da;
+    --input-text-placeholder: #6c86a7;
+    --input-text-borderfocus: #53708b;
+}
+
+
+/* Шрифты */
+
+
+/* Вьетнамский алфавит */
+
+@font-face{
+    font-family: 'Monda';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/Monda_01.woff2) format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+
+/* Расширенная латиница */
+
+@font-face{
+    font-family: 'Monda';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/Monda_02.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+
+/* Латиница */
+
+@font-face{
+    font-family: 'Monda';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(../fonts/Monda_03.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* Расширенная кириллица */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_01.woff2) format('woff2');
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+
+/* Кириллица */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_02.woff2) format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+
+/* Вьетнамский алфавит */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_03.woff2) format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+
+/* Расширенная латиница */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_04.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+
+/* Латиница */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_05.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* Расширенная кириллица */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_06.woff2) format('woff2');
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+
+/* Кириллица */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_07.woff2) format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+
+/* Вьетнамский алфавит */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_08.woff2) format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+
+/* Расширенная латиница */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_09.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+
+/* Латиница */
+
+@font-face{
+    font-family: 'Montserrat';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../fonts/Montserrat_10.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* Базовые настройки и доступность */
+
+body{
+    background-color: var(--base-body-color);
+    color: var(--base-font-color);
+    font-family: var(--base-font-family);
+    margin: 0;
+    line-height: var(--layout-line-height, 1.55);
+}
+
+a{
+    all: unset;
+    cursor: pointer;
+}
+
+h1{
+    font-weight: 500;
+}
+
+*{
+    box-sizing: border-box;
+}
+
+[hidden]{
+    display: none !important;
+}
+
+button,
+input,
+select{
+    font: inherit;
+}
+
+:focus-visible{
+    outline: 2px solid #a3b9ff;
+    outline-offset: 3px;
+}
+
+html{
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+img{
+    max-width: 100%;
+    object-fit: cover;
+}
+
+.sr-only{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+/* Общие поля ввода */
+
+.base-input{
+    cursor: text;
+    height: auto;
+    min-height: var(--layout-input-min-height, 42px);
+    line-height: 1.4;
+    width: 100%;
+    align-items: center;
+    background-color: var(--input-text-bg);
+    border-radius: 12px;
+    border: 2px solid var(--input-text-border);
+    padding: var(--layout-input-padding, 9px 12px);
+    font-size: var(--layout-input-font-size, 14px);
+    color: var(--layout-input-color, var(--base-font-color));
+}
+
+.base-input::placeholder{
+    color: var(--layout-input-placeholder, #98b5da);
+}
+
+textarea.base-input{
+    resize: vertical;
+    min-height: 110px;
+}
+
+
+/* Общие кнопки */
+
+.base-btn{
+    box-sizing: border-box;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--accent-color);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--base-font-color);
+    outline: none;
+    border: none;
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+    line-height: 1.35;
+    flex-shrink: 0;
+    transition: background-color .15s, color .15s, filter .12s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+    min-height: var(--layout-button-min-height, 42px);
+    padding: var(--layout-button-padding, 8px 15px);
+}
+
+.base-btn:focus-visible{
+    outline: 2px solid var(--input-text-borderfocus);
+}
+
+.base-btn:hover{
+    background-color: var(--btn-hover);
+    color: var(--btn-text-hover);
+}
+
+a.base-btn:not([aria-disabled="true"]):active,
+button.base-btn:not(:disabled):not([aria-disabled="true"]):active{
+    filter: brightness(.76);
+    transform: translateY(1px);
+}
+
+.secondary-btn{
+    background: transparent;
+    border: 1px solid var(--block-border-color);
+}
+
+
+/* Шапка и меню профиля */
+
+.header{
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid var(--block-border-color);
+    height: auto;
+    min-height: 70px;
+    padding: 12px 4%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--layout-header-gap, 24px);
+}
+
+.header-logo{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    width: auto;
+}
+
+.header-logo-img{
+    width: 30px;
+    height: 30px;
+}
+
+.header-logo-title{
+    font-size: 20px;
+}
+
+.header-logo-title:hover{
+    cursor: pointer;
+}
+
+.header-nav-item{
+    list-style: none;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s, filter .12s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.header-nav-item:hover{
+    cursor: pointer;
+    color: var(--btn-text-hover);
+}
+
+.header-nav-item:focus{
+    color: var(--btn-text-hover);
+}
+
+.header-nav-item:focus-visible{
+    outline: 2px solid var(--input-text-borderfocus);
+}
+
+.header-nav-item.active{
+    border-bottom: 2px solid var(--accent-color);
+}
+
+.header-user-nav{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    width: auto;
+    gap: 10px;
+}
+
+.header-profile-user{
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, filter .12s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    border-radius: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    color: inherit;
+    font: inherit;
+}
+
+.header-profile-avatar{
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    object-fit: cover;
+}
+
+.header-profile-dropdown{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--block-bg-color);
+    border-radius: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    font-size: 14px;
+    box-sizing: border-box;
+    top: 100%;
+    right: 0;
+    left: auto;
+    width: 180px;
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    gap: 2px;
+    align-items: stretch;
+    border: 1px solid var(--block-border-color);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .33);
+    z-index: 150;
+}
+
+.header-profile-login{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+    min-width: 0;
+    max-width: var(--layout-profile-width, 150px);
+}
+
+.header-profile-user:active{
+    filter: brightness(.76);
+    transform: translateY(1px);
+}
+
+.header-nav-item:active{
+    background-color: var(--input-text-bg);
+    color: #a4a3ff;
+    filter: brightness(.8);
+}
+
+.profile-menu-arrow{
+    flex-shrink: 0;
+    font-size: 14px;
+    color: var(--input-text-color);
+}
+
+.header-user-nav.profile-open .header-profile-dropdown{
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.header-user-nav .header-profile-dropdown a{
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: normal;
+}
+
+.header-user-nav .header-profile-dropdown .logout-button{
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: normal;
+    box-sizing: border-box;
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.header-user-nav .header-profile-dropdown a:hover,
+.header-user-nav .header-profile-dropdown .logout-button:hover,
+.header-profile-user[aria-expanded="true"]{
+    background: var(--input-text-bg);
+}
+
+.header-profile-dropdown .logout-form{
+    margin: 0;
+    width: 100%;
+}
+
+.header-profile-user[aria-expanded="true"] .profile-menu-arrow{
+    transform: rotate(180deg);
+}
+
+
+/* Дополнительные компоненты */
+
+.default-wrapper{
+    display: flex;
+    justify-self: center;
+    width: 80%;
+    flex-direction: column;
+}
+
+.main-content > div{
+    min-width: 0;
+    width: var(--layout-content-width, min(1200px, 92%));
+}
+
+
+/* Адаптивность и настройки браузера */
+
+@supports selector(label:has(input:disabled)){
+
+    label.base-btn:not([aria-disabled="true"]):not(:has(input:disabled)):active{
+        filter: brightness(.76);
+        transform: translateY(1px);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    .base-btn,
+    .header-profile-user,
+    .header-nav-item,
+    .header-profile-dropdown{
+        transition: none;
+    }
+
+}
+
+
+.field-stack{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+.field-stack > .base-btn{
+    margin-top: 6px;
+}
+
+
+.base-input:focus{
+    outline: none;
+    border: 2px solid var(--input-text-borderfocus);
+}
+
+
+.room-switch{
+    position: relative;
+    flex-shrink: 0;
+    width: 42px;
+    height: 24px;
+    border: 1px solid var(--input-text-borderfocus);
+    border-radius: 20px;
+    background-color: var(--input-text-bg);
+    transition: background-color .15s, border-color .15s;
+}
+
+.room-switch::before{
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #98b5da;
+    transition: transform .15s, background-color .15s;
+}
+
+input:checked + .room-switch{
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+input:checked + .room-switch::before{
+    transform: translateX(18px);
+    background-color: var(--base-font-color);
+}
+
+input:disabled + .room-switch{
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+
+input:focus + .room-switch{
+    outline: 2px solid #a3b9ff;
+    outline-offset: 3px;
+}
+
+select.base-input{
+    cursor: pointer;
+    color-scheme: dark;
+    padding-right: 24px;
+}
+
+input[type="checkbox"],
+input[type="radio"]{
+    accent-color: var(--accent-color);
+}
+
+input[type="checkbox"]:not(.sr-only){
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    width: 20px;
+    height: 20px;
+    margin: 0 5px 0 0;
+    border: 1px solid var(--input-text-borderfocus);
+    border-radius: 5px;
+    background: var(--input-text-bg);
+    cursor: pointer;
+}
+
+input[type="checkbox"]:not(.sr-only):checked{
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+input[type="checkbox"]:not(.sr-only):checked::after{
+    content: '';
+    width: 6px;
+    height: 11px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.base-input:disabled,
+.base-btn:disabled,
+input:disabled{
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.wl-icon{
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+    vertical-align: middle;
+    background-color: currentColor;
+    -webkit-mask: var(--wl-icon) center / contain no-repeat;
+    mask: var(--wl-icon) center / contain no-repeat;
+}
+
+.wl-icon-fixed{
+    background: none;
+    object-fit: contain;
+}
+
+/* Юридические подтверждения */
+
+.wl-legal-fields{
+    border: 1px solid var(--block-border-color);
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 0;
+    width: 100%;
+    display: grid;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.wl-legal-fields legend{
+    padding: 0 6px;
+    font-weight: 600;
+}
+
+.wl-legal-fields label{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--block-border-color);
+    border-radius: 8px;
+    background: var(--input-text-bg);
+    cursor: pointer;
+}
+
+.wl-legal-fields label > span{
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.wl-legal-fields input[type="checkbox"]{
+    margin: 1px 0 0;
+}
+
+.wl-legal-fields a{
+    color: #b2b1ff;
+    text-decoration: underline;
+}
+
+/* Общие диалоговые окна */
+
+.wl-dialog{
+    width: min(540px, calc(100% - 24px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(16px, 4vw, 24px);
+    color: var(--base-font-color);
+    background: var(--block-bg-color);
+    border: 1px solid var(--block-border-color);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px #0008;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+}
+
+.wl-dialog::backdrop{
+    background: #050b15b8;
+}
+
+.dialog-heading{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.dialog-heading h2{
+    font-size: 22px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dialog-close{
+    border: 1px solid var(--block-border-color);
+    background: transparent;
+    color: white;
+    border-radius: 8px;
+    font-size: 24px;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, filter .12s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dialog-close:hover{
+    background: var(--input-text-bg);
+}
+
+.dialog-actions{
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+.wl-dialog .field-stack{
+    margin-top: 16px;
+}
+
+/* Системные сообщения и cookies */
+
+.cookie-notice{
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    max-width: 42rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    z-index: 200;
+    padding: 1rem;
+    background: var(--block-bg-color);
+    color: var(--base-font-color);
+    border: 1px solid var(--input-text-borderfocus);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px #0006;
+}
+
+.cookie-notice h2{
+    font-size: 1.15rem;
+    margin: 0 0 .5rem;
+}
+
+.cookie-notice a{
+    color: #b2b1ff;
+    text-decoration: underline;
+}
+
+.cookie-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+
+.cookie-settings-link{
+    display: block;
+    margin: .5rem auto;
+    background: none;
+    border: 0;
+    color: var(--input-text-color);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.flash-error{
+    color: #ffb7b7;
+    background: #35212d;
+    border: 1px solid #854343;
+    border-radius: 8px;
+    margin: 16px auto;
+    padding: 12px 16px;
+    max-width: 960px;
+    overflow-wrap: anywhere;
+}
+
+.header-mobile-login{
+    display: none;
+}
+
+@media (max-width: 460px){
+    .header-mobile-login{
+        display: block;
+        padding: 8px 10px;
+        color: var(--input-text-color);
+        overflow-wrap: anywhere;
+    }
+}

@@ -2,199 +2,188 @@
 
 namespace App\Controllers;
 
-
 use App\Core\Controller;
 use App\Repository\UserRepository;
+use App\Services\MailService;
+use App\Services\RegistrationService;
+use App\Repository\VerificationRepository;
+use App\Services\VerificationService;
+use App\Utils\AuthHelper;
+use App\Utils\Csrf;
+use App\Utils\Legal;
+use App\Utils\Logger;
 use App\Utils\Validator;
 
-Class AuthController extends Controller{
+class AuthController extends Controller{
 
-
-    CONST MIN_PASSWORD_LENGTH = 8;
     private UserRepository $userRepository;
 
-    private array $errorList = [
-        "emptyLogin" => "Поле логин не должно быть пустым!",
-        "emptyEmail" => "Поле email не должно быть пустым!",
-        "emptyPassword" => "Поле password не должно быть пустым!",
-        "incorrectLogin" => "Не верный формат логина!",
-        "incorrectEmail" => "Введен email не верного формата!",
-        "incorrectPassword" => "Пароль должен быть не меньше 8 символов!",
-        "loginExists" => "Пользователь с таким логином уже существует!",
-        "emailExists" => "Пользователь с таким email уже существует!",
-        "wrongAuth" => "Не верный логин или пароль",
-        "sqlError" => "Пользователь с таким логином или email уже зарегестрирован!",
-        "userBanned" => "Пользователь заблокирован!",
-        "userDeleted" => "Пользователь удалён!"
-    ];
-
     public function __construct(){
-
         $this->userRepository = new UserRepository();
     }
 
-    public function loginForm() : void{
+    public function loginForm(): void{
 
-        if(isset($_SESSION["user"])){
-            $this->redirect("/profile");
-            exit();
-        }
-
-        $this->view('login', []);
-
-
+        if(AuthHelper::check()) $this->redirect('/profile');
+        $notice = $_SESSION['login_notice'] ?? null;
+        unset($_SESSION['login_notice']);
+        $this->view('login', ['notice' => $notice]);
     }
 
-    public function registerForm() : void{
+    public function registerForm(): void{
 
-        if(isset($_SESSION["user"])){
-            $this->redirect("/profile");
-            exit();
-        }
-
-        $this->view('register', []);
-
-
+        if(AuthHelper::check()) $this->redirect('/profile');
+        $this->view('register', ['mail_state' => MailService::state()]);
     }
 
-    public function register() : void{
+    public function register(): void{
 
-        if(isset($_SESSION["user"])){
-            $this->redirect("/profile");
-            exit;
+        header('Cache-Control: no-store');
+        if(!Csrf::verifyRequest()){
+            http_response_code(403);
+            $this->view('register', ['mail_state' => MailService::state(), 'error' => 'Сессия формы устарела. Обновите страницу.']);
+            return;
+        }
+        if(AuthHelper::check()) $this->redirect('/profile');
+        if(MailService::state() === 'unavailable'){
+            http_response_code(503);
+            $this->view('register', ['mail_state' => MailService::state(), 'error' => 'Регистрация временно недоступна. Попробуйте позже.']);
+            return;
+        }
+        if(!Legal::validForm()){
+            Logger::write('auth', 'registration_denied', ['result' => 'legal']);
+            $this->view('register', ['mail_state' => MailService::state(), 'error' => 'Подтвердите актуальные документы и возраст.']);
+            return;
+        }
+        if(!RegistrationService::allowAttempt()){
+            http_response_code(429);
+            $this->view('register', ['mail_state' => MailService::state(), 'error' => 'Слишком много попыток регистрации. Попробуйте позже.']);
+            return;
+        }
+        $revision = $_POST['legal_revision'];
+        $data = Validator::validateRegistration();
+        if(isset($data['error'])){
+            Logger::write('auth', 'registration_denied', ['result' => 'validation']);
+            $this->view('register', ['mail_state' => MailService::state(), 'error' => $data['error']]);
+            return;
         }
 
-        $validateData = Validator::validateRegistration();
-
-        if(isset($validateData["error"])){
-            $this->view("register", ["error" => $validateData["error"]]);
-            exit;
+        $data['legal_revision'] = $revision;
+        VerificationService::cancelCurrent();
+        unset($_SESSION['password_reset_grant'], $_SESSION['verification_flash']);
+        if(!(new VerificationRepository())->registrationAvailable($data['email'], $data['login'])){
+            $this->view('register', ['mail_state' => MailService::state(), 'error' => RegistrationService::CONFLICT]);
+            return;
         }
 
-        $login = $validateData["login"];
-        $email = $validateData["email"];
-        $password_hash = $validateData["password_hash"];
-
-        if($this->userRepository->loginExists($login)){
-            $this->view("register", ["error" => $this->errorList["loginExists"]]);
-            exit;
-        }
-        
-        if($this->userRepository->emailExists($email)){
-            $this->view("register", ["error" => $this->errorList["emailExists"]]);
-            exit;
-        }
-
-        try {
-
-            $this->userRepository->create($login, $email, $password_hash);
-
-            $user = $this->userRepository->getUserByLogin($login)[0];
-        
-            session_regenerate_id(true);
-
-            $_SESSION['user'] = [
-                'id' => $user['id'],
-                'login' => $user['login'],
-                'role' => $user['role'],
-                'avatar' => $user['avatar'],
-            ];
-        
-            $this->redirect('/profile');
-
-        }catch (\PDOException $e) {
-
-            if ($e->getCode() === '23000') {
-                $this->view('register', ['error' => $this->errorList["sqlError"]]);
-                exit;
+        if(!MailService::requiresVerification()){
+            try{
+                $user = RegistrationService::createWithoutMail($data);
+            }catch(\DomainException $e){
+                $this->view('register', ['mail_state' => MailService::state(), 'error' => RegistrationService::CONFLICT]);
+                return;
+            }catch(\PDOException $e){
+                if((int)($e->errorInfo[1] ?? 0) !== 1062) throw $e;
+                $this->view('register', ['mail_state' => MailService::state(), 'error' => RegistrationService::CONFLICT]);
+                return;
             }
-
-            throw $e;
+            AuthHelper::signIn($user);
+            $this->redirect('/profile');
         }
-
+        // До подтверждения данные регистрации хранятся только в серверной сессии.
+        AuthHelper::renewSession();
+        $_SESSION['email_flow'] = VerificationService::flow('register', $data);
+        Logger::write('auth', 'registration_pending');
+        $this->redirect('/verify-email');
     }
 
+    public function login(): void{
 
-    public function login() : void{
-
-        if(isset($_SESSION["user"])){
-            $this->redirect("/profile");
-            exit;
+        header('Cache-Control: no-store');
+        if(!Csrf::verifyRequest()){
+            http_response_code(403);
+            $this->view('login', ['error' => 'Сессия формы устарела. Обновите страницу.']);
+            return;
+        }
+        if(AuthHelper::check()) $this->redirect('/profile');
+        $login = is_string($_POST['login'] ?? null) ? trim($_POST['login']) : '';
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        if($login === '' || $password === '' || strlen($login) > 200 || strlen($password) > 72 || str_contains($password, "\0")){
+            $this->view('login', ['error' => 'Введите логин и пароль.']);
+            return;
+        }
+        $ip = VerificationService::ipKey();
+        $name = mb_strtolower($login, 'UTF-8');
+        $address = hash('sha256', 'login:ip:' . $ip);
+        $pair = hash('sha256', 'login:pair:' . $ip . ':' . $name);
+        if(!VerificationRepository::allow([$address => [60, 900]]) || !VerificationRepository::allow([$pair => [12, 900]])){
+            $this->errorPage(429, 'Слишком много попыток входа. Попробуйте позже.');
         }
 
-        if(!isset($_POST["login"]) || $_POST["login"] == ""){
-            $this->view("login", ["error" => $this->errorList["emptyLogin"]]);
-            exit;
-        }
-            
+        $user = $this->userRepository->getUserByLogin($login)[0] ?? null;
 
-        if(!isset($_POST["password"]) || $_POST["password"] == ""){
-            $this->view("login", ["error" => $this->errorList["emptyPassword"]]);
-            exit;
-        }
+        // Даже для отсутствующего логина выполняем одну проверку bcrypt.
 
+        $hash = $user['password_hash'] ?? '$2y$10$vwoz7Jf.WFdo2K4qSpDVMuZoefXl3Ec1x.jw.YC5FqUst6CshfT8S';
 
-        $login = trim($_POST["login"]);
-        $password = $_POST["password"];
-
-        $user = $this->userRepository->getUserByLogin($login);
-
-        if(!$user){
-            $this->view("login", ["error" => $this->errorList["wrongAuth"]]);
-            exit;
+        if(!password_verify($password, $hash) || !$user){
+            Logger::write('auth', 'login_failed', ['user_id' => $user['id'] ?? null]);
+            $this->view('login', ['error' => 'Не верный логин или пароль']);
+            return;
         }
 
-        $user = $user[0];
-
-        if(!password_verify($password, $user["password_hash"])){
-            $this->view("login", ["error" => $this->errorList["wrongAuth"]]);
-            exit;
+        if((bool)$user['is_banned'] || (bool)$user['is_deleted']){
+            Logger::write('auth', 'login_denied', ['user_id' => $user['id'], 'result' => $user['is_banned'] ? 'banned' : 'deleted']);
+            $this->view('login', ['error' => 'Аккаунт недоступен.']);
+            return;
         }
 
-        if((bool)$user["is_banned"]){
-            $this->view("login", ["error" => $this->errorList["userBanned"]]);
-            exit;
+        VerificationService::cancelCurrent();
+
+        unset($_SESSION['password_reset_grant'], $_SESSION['verification_flash']);
+
+        if(MailService::requiresVerification() && empty($user['email_verified_at'])){
+            AuthHelper::renewSession();
+            $_SESSION['email_flow'] = VerificationService::flow('legacy', [
+                'user_id' => (int)$user['id'], 'email' => $user['email'], 'auth_version' => (int)$user['auth_version'],
+            ]);
+            $this->redirect('/verify-email');
         }
 
-        if((bool)$user["is_deleted"]){
-            $this->view("login", ["error" => $this->errorList["userDeleted"]]);
-            exit;
+        $info = password_get_info($hash);
+
+        if($info['algoName'] === 'bcrypt' && $info['options']['cost'] < PASSWORD_BCRYPT_DEFAULT_COST){
+            $this->userRepository->rehash((int)$user['id'], $hash, password_hash($password, PASSWORD_BCRYPT));
         }
 
-     
-
-        session_regenerate_id(true);   
-
-        $_SESSION['user'] = [
-            'id'     => $user['id'],
-            'login'  => $user['login'],
-            'role'   => $user['role'],
-            'avatar' => $user['avatar'],
-
-        ];
-
-        $this->userRepository->updateLastLogin($user['id']);
-
-        $this->redirect("/");
-
+        AuthHelper::signIn($user);
+        $this->redirect(Legal::accepted('u:' . $user['id']) ? '/' : '/legal/accept');
     }
 
+    public function logout(): void{
 
+        if(!Csrf::verifyRequest()){
+            $this->errorPage(403, 'Сессия формы устарела. Обновите страницу.');
+        }
 
-    public function logout() : void{
+        VerificationService::cancelCurrent();
+        Logger::write('auth', 'logout');
+        AuthHelper::renewSession();
+        $_SESSION = [];
 
-        $_SESSION = [];                  
-        session_destroy();        
+        session_destroy();
 
-        setcookie(session_name(), '', time() - 3600, '/'); 
+        $cookie = session_get_cookie_params();
 
-        $this->redirect("/");
+        setcookie(session_name(), '', [
+            'expires' => time() - 3600,
+            'path' => $cookie['path'],
+            'domain' => $cookie['domain'],
+            'secure' => $cookie['secure'],
+            'httponly' => $cookie['httponly'],
+            'samesite' => $cookie['samesite']
+        ]);
+        
+        $this->redirect('/');
     }
-
-
-
-
-
 }
-
-?>

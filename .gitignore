@@ -1,16 +1,19 @@
-# Database configuration
-/config/db.php
-
-# Application logs
+/vendor/
 /logs/
-
-# User uploads
 /public/uploads/
-
-# IDE configuration
-/.idea/
-/.vscode/
-
-# Operating system files
-.DS_Store
-Thumbs.db
+/config/db.php
+/config/websocket.php
+/config/video.php
+/config/mail.php
+/.env
+/.env.*
+/websocket/*.log
+/websocket/*.pid
+/websocket/*.status
+*.pem
+*.key
+*.bak
+*.sql.gz
+/database/backups/
+/tests/__pycache__/
+/tests/node_modules/

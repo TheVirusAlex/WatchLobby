@@ -2,14 +2,11 @@
 
 namespace App\Core;
 
-use App\Controllers\HomeController;
-
 class Router{
 
-    //Таблица маршрута
+    //Таблица маршрутов
 
     public array $routes = [];
-
 
     public function get(string $path, callable|array $handler): void{
         $this->routes['GET'][$path] = $handler;
@@ -19,37 +16,65 @@ class Router{
         $this->routes['POST'][$path] = $handler;
     }
 
+    private function invoke(callable|array $handler, array $params = []): void{
+
+        if(is_array($handler)){
+            [$class, $action] = $handler;
+            (new $class())->$action($params);
+        }else{
+            $handler($params);
+        }
+
+    }
+
+    private function pattern(string $route): string{
+        return '#^' . preg_replace('#\{(\w+)}#', '(\d+)', $route) . '$#';
+    }
 
     public function dispatch(string $method, string $uri): void{
 
-        if ($method === 'HEAD') 
-            $method = 'GET';
-        
-        $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        $uri = rtrim($uri, '/') ?: '/';
+        if($method === 'HEAD') $method = 'GET';
+
+        $path = parse_url($uri, PHP_URL_PATH);
+
+        if(!is_string($path)) 
+            ErrorResponse::send(400);
+
+        $uri = rtrim($path, '/') ?: '/';
 
         foreach($this->routes[$method] ?? [] as $route => $handler){
 
-            $pattern = '#^' . preg_replace('#\{(\w+)}#','(\d+)', $route) . '$#';
-
-            if(preg_match($pattern, $uri, $matches)){
+            if(preg_match($this->pattern($route), $uri, $matches)){
                 array_shift($matches);
+
+                \App\Utils\Logger::route($route);
                 
-                if(is_array($handler)){
-                    [$class, $action] = $handler;
-                    (new $class())->$action($matches);
-                }else{
-                    $handler($matches);
-                }
+                $this->invoke($handler, $matches);
 
                 return;
             }
         }
 
-        http_response_code(404);
-        echo "Страница не найдена!";
+        $allowed = [];
+        foreach($this->routes as $verb => $routes){
+
+            foreach($routes as $route => $handler){
+
+                if(preg_match($this->pattern($route), $uri)){
+
+                    $allowed[] = $verb;
+
+                    if($verb === 'GET') 
+                        $allowed[] = 'HEAD';
+
+                    break;
+                }
+            }
+        }
+        if($allowed){
+            header('Allow: ' . implode(', ', $allowed));
+            ErrorResponse::send(405);
+        }
+        ErrorResponse::send(404);
     }
-
 }
-
-?>
